@@ -1,17 +1,11 @@
 /**
  * SIT AL-KAUTSAR MUKOMUKO - SPMB 2027/2028
  * Logika Formulir Pendaftaran Multi-Step (Program Full Day/Boarding & Jalur Dinamis),
- * Simulasi Estimasi Biaya Otomatis, Upload Berkas via Cloudinary,
+ * Simulasi Estimasi Biaya Otomatis, Upload Berkas Base64 ke Google Drive,
  * Kartu Bukti Digital, dan Cek Status Real-Time.
  */
 
-// URL Web App Google Apps Script (Akun belajar.id)
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec";
-
-// Konfigurasi Cloudinary (Mode Unsigned Upload)
-const CLOUDINARY_CLOUD_NAME = "ISI_CLOUD_NAME_ANDA";
-const CLOUDINARY_UPLOAD_PRESET = "ISI_UPLOAD_PRESET_ANDA";
-
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 
@@ -24,9 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-/* =========================================================================
-   BAGIAN 1: LOGIKA FORMULIR PENDAFTARAN (daftar.html)
-   ========================================================================= */
 function initRegistrationForm() {
   const form = document.getElementById("spmb-form");
   const steps = Array.from(document.querySelectorAll(".form-step"));
@@ -347,7 +338,6 @@ function initRegistrationForm() {
     }
   });
 
-  // Submit Formulir: Upload file ke Cloudinary -> Kirim Data & Link ke Google Sheets
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!validateCurrentStep()) return;
@@ -356,56 +346,25 @@ function initRegistrationForm() {
     const filePendukungInput = document.getElementById("file_berkas_pendukung");
     const isMenyusul = berkasMenyusulCheckbox.checked;
 
-    const kkFile = !isMenyusul && fileKkInput && fileKkInput.files[0] ? fileKkInput.files[0] : null;
-    const pendukungFile =
-      !isMenyusul && filePendukungInput && filePendukungInput.files[0]
-        ? filePendukungInput.files[0]
-        : null;
+    let kkData = null;
+    let pendukungData = null;
 
-    // Validasi ukuran & tipe file sebelum unggah
     try {
-      if (kkFile) validateFileBeforeUpload(kkFile);
-      if (pendukungFile) validateFileBeforeUpload(pendukungFile);
+      if (!isMenyusul && fileKkInput && fileKkInput.files[0]) {
+        kkData = await readFileAsBase64(fileKkInput.files[0]);
+      }
+      if (!isMenyusul && filePendukungInput && filePendukungInput.files[0]) {
+        pendukungData = await readFileAsBase64(filePendukungInput.files[0]);
+      }
     } catch (fileErr) {
       showAlert(fileErr.message);
       return;
     }
 
-    if ((kkFile || pendukungFile) && CLOUDINARY_CLOUD_NAME.includes("ISI_CLOUD_NAME")) {
-      showAlert(
-        "Konfigurasi CLOUDINARY_CLOUD_NAME dan CLOUDINARY_UPLOAD_PRESET belum diisi di file assets/js/form.js."
-      );
-      return;
-    }
-
     btnSubmit.disabled = true;
-    const namaCalon = document.getElementById("nama_lengkap").value.trim();
+    btnSubmitText.textContent = "Mengirim Data & Berkas...";
+
     const unitKey = jenjangSelect.value;
-
-    let linkKK = "-";
-    let linkPendukung = "-";
-
-    try {
-      if (kkFile) {
-        btnSubmitText.textContent = "Mengunggah Kartu Keluarga...";
-        linkKK = await uploadFileToCloudinary(kkFile, `${unitKey}_KK_${namaCalon}`);
-      }
-      if (pendukungFile) {
-        btnSubmitText.textContent = "Mengunggah Berkas Pendukung...";
-        linkPendukung = await uploadFileToCloudinary(
-          pendukungFile,
-          `${unitKey}_Berkas_${namaCalon}`
-        );
-      }
-    } catch (uploadErr) {
-      showAlert(`Gagal mengunggah berkas: ${uploadErr.message}`);
-      btnSubmit.disabled = false;
-      btnSubmitText.textContent = "Kirim Pendaftaran";
-      return;
-    }
-
-    btnSubmitText.textContent = "Menyimpan Pendaftaran...";
-
     const programKey = programSelect.value;
     const jalurId = jalurSelect.value;
     const genderVal = genderSelect.value;
@@ -419,19 +378,13 @@ function initRegistrationForm() {
         : window.SPMB_UTILS.formatRupiah(calc.finalTotal)
       : "-";
 
-    const statusBerkasText = isMenyusul
-      ? "Ya (Menyusul via WA)"
-      : linkKK !== "-" || linkPendukung !== "-"
-        ? "Sudah Diunggah Online"
-        : "Belum Diunggah (Kirim via WA)";
-
     const payload = {
       jenjang: unitKey,
       program: programLabel,
       gelombang: document.getElementById("gelombang").value,
       jalur: jalurLabel,
       estimasi_biaya: estimasiText,
-      nama_lengkap: namaCalon,
+      nama_lengkap: document.getElementById("nama_lengkap").value.trim(),
       nik: document.getElementById("nik").value.trim(),
       tempat_lahir: document.getElementById("tempat_lahir").value.trim(),
       tanggal_lahir: document.getElementById("tanggal_lahir").value,
@@ -444,9 +397,9 @@ function initRegistrationForm() {
       no_wa: normalizePhone(document.getElementById("no_wa").value),
       pekerjaan_ortu: document.getElementById("pekerjaan_ortu").value.trim(),
       alamat: document.getElementById("alamat").value.trim(),
-      berkas_menyusul: statusBerkasText,
-      link_kk: linkKK,
-      link_berkas_pendukung: linkPendukung
+      berkas_menyusul: isMenyusul ? "Ya (Menyusul via WA)" : "Tidak",
+      file_kk: kkData,
+      file_berkas_pendukung: pendukungData
     };
 
     try {
@@ -464,42 +417,35 @@ function initRegistrationForm() {
         throw new Error(result.message || "Terjadi kesalahan saat menyimpan data.");
       }
     } catch (err) {
-      showAlert(`Gagal menyimpan pendaftaran: ${err.message}. Pastikan koneksi internet stabil dan coba lagi.`);
+      showAlert(`Gagal mengirim pendaftaran: ${err.message}. Pastikan koneksi internet stabil dan coba lagi.`);
       btnSubmit.disabled = false;
       btnSubmitText.textContent = "Kirim Pendaftaran";
     }
   });
 }
 
-function validateFileBeforeUpload(file) {
-  if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new Error(`Ukuran file "${file.name}" melebihi batas maksimal 2 MB.`);
-  }
-  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-    throw new Error(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau PDF.`);
-  }
-}
-
-async function uploadFileToCloudinary(file, labelPrefix) {
-  const safePrefix = labelPrefix.replace(/[^a-zA-Z0-9_\-]/g, "_");
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-  formData.append("public_id", `${safePrefix}_${Date.now()}`);
-
-  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    body: formData
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      reject(new Error(`Ukuran file "${file.name}" melebihi batas maksimal 2 MB.`));
+      return;
+    }
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      reject(new Error(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau PDF.`));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64String = reader.result.split(",")[1];
+      resolve({
+        name: file.name,
+        mimeType: file.type,
+        base64: base64String
+      });
+    };
+    reader.onerror = () => reject(new Error("Gagal membaca file yang dipilih."));
+    reader.readAsDataURL(file);
   });
-
-  const data = await response.json();
-  if (!response.ok || !data.secure_url) {
-    const msg = (data.error && data.error.message) || "Server penyimpanan menolak unggahan.";
-    throw new Error(msg);
-  }
-
-  return data.secure_url;
 }
 
 function renderSuccessReceipt(serverData, payload, calc) {
@@ -561,7 +507,7 @@ function renderSuccessReceipt(serverData, payload, calc) {
     programLine +
     `• Jalur: ${payload.jalur}\n` +
     `• Estimasi Daftar Ulang: ${payload.estimasi_biaya}\n` +
-    `• Status Berkas: ${payload.berkas_menyusul}\n\n` +
+    `• Status Berkas: ${payload.berkas_menyusul === "Ya (Menyusul via WA)" ? "Menyusul via WA" : "Sudah Diunggah"}\n\n` +
     `Mohon arahan untuk tahap selanjutnya. Terima kasih.`
   );
 
@@ -574,9 +520,6 @@ function renderSuccessReceipt(serverData, payload, calc) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* =========================================================================
-   BAGIAN 2: LOGIKA CEK STATUS PENDAFTARAN (cek-status.html)
-   ========================================================================= */
 function initStatusSearch() {
   const form = document.getElementById("status-search-form");
   const input = document.getElementById("search-query");
