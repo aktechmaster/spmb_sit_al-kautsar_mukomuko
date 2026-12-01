@@ -1,12 +1,11 @@
 /**
  * SIT AL-KAUTSAR MUKOMUKO - SPMB 2027/2028
- * Logika Formulir Pendaftaran Multi-Step, Upload Berkas Base64,
+ * Logika Formulir Pendaftaran Multi-Step (Program Full Day/Boarding & Jalur Dinamis),
+ * Simulasi Estimasi Biaya Otomatis, Upload Berkas Base64,
  * Kartu Bukti Digital, dan Cek Status Real-Time.
  */
 
-// =========================================================================
-// PENTING: TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
-// =========================================================================
+// URL Web App Google Apps Script
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec";
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -37,25 +36,219 @@ function initRegistrationForm() {
   const alertBox = document.getElementById("form-alert");
   const alertText = document.getElementById("form-alert-text");
 
+  const jenjangSelect = document.getElementById("jenjang");
+  const programWrapper = document.getElementById("program-wrapper");
+  const programSelect = document.getElementById("program");
+  const jalurSelect = document.getElementById("jalur");
+  const genderSelect = document.getElementById("jenis_kelamin");
+  const jalurDetailCard = document.getElementById("jalur-detail-card");
+  const costPreviewCard = document.getElementById("form-cost-preview");
+  const step4ReqBox = document.getElementById("step4-requirements-box");
+
   const stepTitles = [
-    "Langkah 1 dari 4: Pilihan Pendaftaran",
+    "Langkah 1 dari 4: Pilihan Jenjang, Program & Jalur",
     "Langkah 2 dari 4: Biodata Calon Murid",
     "Langkah 3 dari 4: Data Orang Tua & Domisili",
-    "Langkah 4 dari 4: Unggah Berkas"
+    "Langkah 4 dari 4: Unggah Berkas Pendaftaran"
   ];
 
   let currentStep = 0;
 
-  // Auto-select jenjang dari parameter URL (?jenjang=SMP%20IT)
+  // Sinkronisasi opsi Program & Jalur saat Jenjang berubah
+  function syncUnitOptions(preferredProgram = null, preferredJalur = null) {
+    const unitKey = jenjangSelect.value;
+    const unit = window.SPMB_DATA && window.SPMB_DATA[unitKey];
+
+    if (!unit) {
+      programWrapper.classList.add("hidden");
+      programSelect.innerHTML = `<option value="reguler">Reguler</option>`;
+      programSelect.required = false;
+      jalurSelect.innerHTML = `<option value="">-- Pilih Jenjang Terlebih Dahulu --</option>`;
+      jalurDetailCard.classList.add("hidden");
+      costPreviewCard.classList.add("hidden");
+      updateStep4Requirements();
+      return;
+    }
+
+    // 1. Atur Program (Full Day / Boarding untuk SMP IT & SMA IT)
+    if (unit.hasProgram) {
+      programWrapper.classList.remove("hidden");
+      programSelect.required = true;
+      programSelect.innerHTML = Object.entries(unit.programs)
+        .map(([pKey, pVal]) => `<option value="${pKey}">${pVal.label}</option>`)
+        .join("");
+
+      if (preferredProgram && unit.programs[preferredProgram]) {
+        programSelect.value = preferredProgram;
+      } else {
+        programSelect.value = unit.defaultProgram;
+      }
+    } else {
+      programWrapper.classList.add("hidden");
+      programSelect.required = false;
+      programSelect.innerHTML = `<option value="${unit.defaultProgram}">${unit.programs[unit.defaultProgram].label}</option>`;
+      programSelect.value = unit.defaultProgram;
+    }
+
+    // 2. Atur Pilihan Jalur sesuai Unit
+    jalurSelect.innerHTML = unit.jalur
+      .map((j) => `<option value="${j.id}">${j.label}</option>`)
+      .join("");
+
+    if (preferredJalur && unit.jalur.some((j) => j.id === preferredJalur)) {
+      jalurSelect.value = preferredJalur;
+    } else {
+      jalurSelect.value = unit.jalur[0].id;
+    }
+
+    updateDynamicCostPreview();
+    updateStep4Requirements();
+  }
+
+  // Update Info Jalur & Ringkasan Estimasi Biaya
+  function updateDynamicCostPreview() {
+    const unitKey = jenjangSelect.value;
+    if (!unitKey || !window.SPMB_DATA[unitKey]) {
+      jalurDetailCard.classList.add("hidden");
+      costPreviewCard.classList.add("hidden");
+      return;
+    }
+
+    const programKey = programSelect.value;
+    const jalurId = jalurSelect.value;
+    const genderVal = genderSelect.value; // "" | "Laki-laki" | "Perempuan"
+
+    const calcPutra = window.SPMB_UTILS.calculateEstimate(unitKey, programKey, jalurId, "putra");
+    const calcPutri = window.SPMB_UTILS.calculateEstimate(unitKey, programKey, jalurId, "putri");
+    if (!calcPutra || !calcPutri) return;
+
+    const { unit, program, jalur } = calcPutra;
+
+    // Tampilkan Detail Jalur
+    jalurDetailCard.classList.remove("hidden");
+    jalurDetailCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span class="text-xs font-extrabold text-emeraldPrimary">${jalur.label}</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amberAccent text-[11px] font-bold">${jalur.badge}</span>
+      </div>
+      <p class="text-xs text-slate-700 leading-relaxed">${jalur.summary}</p>
+      <p class="text-[11px] text-slate-500 mt-1"><strong>Syarat:</strong> ${jalur.syarat}</p>
+      ${
+        jalur.extraNote
+          ? `<p class="text-[11px] text-emeraldPrimary font-semibold mt-1">★ ${jalur.extraNote}</p>`
+          : ""
+      }
+      <p class="text-[11px] text-amber-800 mt-1.5 font-medium">*Ketentuan: Potongan biaya tidak akumulatif (hanya berlaku satu jalur).</p>
+    `;
+
+    // Tampilkan Estimasi Biaya Daftar Ulang
+    costPreviewCard.classList.remove("hidden");
+    let estimasiHtml = "";
+
+    if (genderVal) {
+      const activeCalc = genderVal === "Perempuan" ? calcPutri : calcPutra;
+      const nominalAkhir =
+        activeCalc.finalTotal === 0
+          ? "GRATIS (Rp 0)"
+          : window.SPMB_UTILS.formatRupiah(activeCalc.finalTotal);
+      estimasiHtml = `
+        <div class="flex items-center justify-between text-xs text-slate-600 mt-2">
+          <span>Estimasi Daftar Ulang (${unit.genderLabels[activeCalc.genderKey]})</span>
+          <strong class="text-base text-emeraldPrimary">${nominalAkhir}</strong>
+        </div>
+      `;
+    } else {
+      const strPutra =
+        calcPutra.finalTotal === 0
+          ? "GRATIS (Rp 0)"
+          : window.SPMB_UTILS.formatRupiah(calcPutra.finalTotal);
+      const strPutri =
+        calcPutri.finalTotal === 0
+          ? "GRATIS (Rp 0)"
+          : window.SPMB_UTILS.formatRupiah(calcPutri.finalTotal);
+      estimasiHtml = `
+        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-emerald-200/70 text-xs">
+          <div>
+            <span class="text-slate-500 block">${unit.genderLabels.putra}</span>
+            <strong class="text-emeraldPrimary text-sm">${strPutra}</strong>
+          </div>
+          <div>
+            <span class="text-slate-500 block">${unit.genderLabels.putri}</span>
+            <strong class="text-emeraldPrimary text-sm">${strPutri}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    costPreviewCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-slate-800">
+          ${unit.shortName}${unit.hasProgram ? " — " + program.label : ""}
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-emeraldPrimary text-white text-[11px] font-extrabold">
+          Formulir GRATIS (Rp 0)
+        </span>
+      </div>
+      ${estimasiHtml}
+      ${
+        unit.key === "SMA IT"
+          ? `<p class="text-[11px] text-slate-600 mt-2">Tersedia skema cicil 6 bulan (komponen tertentu) &amp; bonus langsung Rp 100.000 jika bayar lunas.</p>`
+          : ""
+      }
+    `;
+  }
+
+  // Update Daftar Persyaratan Berkas di Step 4 sesuai unit & jenis kelamin
+  function updateStep4Requirements() {
+    if (!step4ReqBox) return;
+    const unitKey = jenjangSelect.value;
+    const unit = window.SPMB_DATA && window.SPMB_DATA[unitKey];
+    if (!unit) {
+      step4ReqBox.classList.add("hidden");
+      return;
+    }
+
+    const genderVal = genderSelect.value;
+    let mapHtml = "";
+    if (unit.mapColor) {
+      if (genderVal === "Laki-laki") {
+        mapHtml = `<p class="mt-2 pt-2 border-t border-slate-200 text-xs font-bold text-emeraldPrimary">Berkas fisik dimasukkan ke: ${unit.mapColor.putra}</p>`;
+      } else if (genderVal === "Perempuan") {
+        mapHtml = `<p class="mt-2 pt-2 border-t border-slate-200 text-xs font-bold text-emeraldPrimary">Berkas fisik dimasukkan ke: ${unit.mapColor.putri}</p>`;
+      } else {
+        mapHtml = `<p class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-700"><strong>Ketentuan Map:</strong> Putra (${unit.mapColor.putra}) • Putri (${unit.mapColor.putri})</p>`;
+      }
+    }
+
+    step4ReqBox.classList.remove("hidden");
+    step4ReqBox.innerHTML = `
+      <p class="text-xs font-extrabold text-slate-900 mb-2">Persyaratan Berkas Fisik ${unit.nama}:</p>
+      <ul class="space-y-1 text-xs text-slate-600 list-disc pl-4">
+        ${unit.requirements.map((r) => `<li>${r}</li>`).join("")}
+      </ul>
+      ${mapHtml}
+    `;
+  }
+
+  jenjangSelect.addEventListener("change", () => syncUnitOptions());
+  programSelect.addEventListener("change", () => updateDynamicCostPreview());
+  jalurSelect.addEventListener("change", () => updateDynamicCostPreview());
+  genderSelect.addEventListener("change", () => {
+    updateDynamicCostPreview();
+    updateStep4Requirements();
+  });
+
+  // Auto-select jenjang, program, dan jalur dari parameter URL
   const urlParams = new URLSearchParams(window.location.search);
-  const preselectedJenjang = urlParams.get("jenjang");
-  const jenjangSelect = document.getElementById("jenjang");
-  if (preselectedJenjang && jenjangSelect) {
-    const exists = Array.from(jenjangSelect.options).some(
-      (opt) => opt.value === preselectedJenjang
-    );
+  const preJenjang = urlParams.get("jenjang");
+  const preProgram = urlParams.get("program");
+  const preJalur = urlParams.get("jalur");
+
+  if (preJenjang && jenjangSelect) {
+    const exists = Array.from(jenjangSelect.options).some((opt) => opt.value === preJenjang);
     if (exists) {
-      jenjangSelect.value = preselectedJenjang;
+      jenjangSelect.value = preJenjang;
+      syncUnitOptions(preProgram, preJalur);
     }
   }
 
@@ -66,8 +259,10 @@ function initRegistrationForm() {
     berkasMenyusulCheckbox.addEventListener("change", () => {
       if (berkasMenyusulCheckbox.checked) {
         uploadFields.classList.add("opacity-50", "pointer-events-none");
-        document.getElementById("file_bukti_transfer").value = "";
-        document.getElementById("file_kk").value = "";
+        const fKk = document.getElementById("file_kk");
+        const fPendukung = document.getElementById("file_berkas_pendukung");
+        if (fKk) fKk.value = "";
+        if (fPendukung) fPendukung.value = "";
       } else {
         uploadFields.classList.remove("opacity-50", "pointer-events-none");
       }
@@ -117,7 +312,6 @@ function initRegistrationForm() {
       }
     });
 
-    // Validasi khusus Step 2: NIK harus 16 digit angka
     if (currentStep === 1) {
       const nikInput = document.getElementById("nik");
       const nikVal = nikInput.value.trim();
@@ -128,7 +322,6 @@ function initRegistrationForm() {
       }
     }
 
-    // Validasi khusus Step 3: Nomor WhatsApp valid
     if (currentStep === 2) {
       const waInput = document.getElementById("no_wa");
       const waClean = waInput.value.replace(/[^0-9]/g, "");
@@ -171,39 +364,53 @@ function initRegistrationForm() {
       return;
     }
 
-    const fileTransferInput = document.getElementById("file_bukti_transfer");
     const fileKkInput = document.getElementById("file_kk");
+    const filePendukungInput = document.getElementById("file_berkas_pendukung");
     const isMenyusul = berkasMenyusulCheckbox.checked;
 
-    // Validasi file jika ada yang diunggah
-    let buktiTransferData = null;
     let kkData = null;
+    let pendukungData = null;
 
     try {
-      if (!isMenyusul && fileTransferInput.files[0]) {
-        buktiTransferData = await readFileAsBase64(fileTransferInput.files[0]);
-      }
-      if (!isMenyusul && fileKkInput.files[0]) {
+      if (!isMenyusul && fileKkInput && fileKkInput.files[0]) {
         kkData = await readFileAsBase64(fileKkInput.files[0]);
+      }
+      if (!isMenyusul && filePendukungInput && filePendukungInput.files[0]) {
+        pendukungData = await readFileAsBase64(filePendukungInput.files[0]);
       }
     } catch (fileErr) {
       showAlert(fileErr.message);
       return;
     }
 
-    // Disable tombol saat mengirim
     btnSubmit.disabled = true;
     btnSubmitText.textContent = "Mengirim Data...";
 
+    const unitKey = jenjangSelect.value;
+    const programKey = programSelect.value;
+    const jalurId = jalurSelect.value;
+    const genderVal = genderSelect.value;
+
+    const calc = window.SPMB_UTILS.calculateEstimate(unitKey, programKey, jalurId, genderVal);
+    const programLabel = calc ? calc.program.label : "Reguler";
+    const jalurLabel = calc ? calc.jalur.label : jalurId;
+    const estimasiText = calc
+      ? calc.finalTotal === 0
+        ? "GRATIS (Rp 0)"
+        : window.SPMB_UTILS.formatRupiah(calc.finalTotal)
+      : "-";
+
     const payload = {
-      jenjang: document.getElementById("jenjang").value,
+      jenjang: unitKey,
+      program: programLabel,
       gelombang: document.getElementById("gelombang").value,
-      jalur: document.getElementById("jalur").value,
+      jalur: jalurLabel,
+      estimasi_biaya: estimasiText,
       nama_lengkap: document.getElementById("nama_lengkap").value.trim(),
       nik: document.getElementById("nik").value.trim(),
       tempat_lahir: document.getElementById("tempat_lahir").value.trim(),
       tanggal_lahir: document.getElementById("tanggal_lahir").value,
-      jenis_kelamin: document.getElementById("jenis_kelamin").value,
+      jenis_kelamin: genderVal,
       anak_ke: document.getElementById("anak_ke").value,
       asal_sekolah: document.getElementById("asal_sekolah").value.trim() || "-",
       riwayat_kesehatan: document.getElementById("riwayat_kesehatan").value.trim() || "Tidak ada",
@@ -213,12 +420,11 @@ function initRegistrationForm() {
       pekerjaan_ortu: document.getElementById("pekerjaan_ortu").value.trim(),
       alamat: document.getElementById("alamat").value.trim(),
       berkas_menyusul: isMenyusul ? "Ya (Menyusul via WA)" : "Tidak",
-      file_bukti_transfer: buktiTransferData,
-      file_kk: kkData
+      file_kk: kkData,
+      file_berkas_pendukung: pendukungData
     };
 
     try {
-      // Menggunakan text/plain agar terhindar dari CORS preflight di Google Apps Script
       const response = await fetch(GAS_WEB_APP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -228,7 +434,7 @@ function initRegistrationForm() {
       const result = await response.json();
 
       if (result.status === "success") {
-        renderSuccessReceipt(result.data, payload);
+        renderSuccessReceipt(result.data, payload, calc);
       } else {
         throw new Error(result.message || "Terjadi kesalahan saat menyimpan data.");
       }
@@ -265,7 +471,7 @@ function readFileAsBase64(file) {
   });
 }
 
-function renderSuccessReceipt(serverData, payload) {
+function renderSuccessReceipt(serverData, payload, calc) {
   document.getElementById("registration-container").classList.add("hidden");
   document.getElementById("form-header").classList.add("hidden");
 
@@ -274,23 +480,57 @@ function renderSuccessReceipt(serverData, payload) {
 
   document.getElementById("res-no-reg").textContent = serverData.no_registrasi;
   document.getElementById("res-nama").textContent = payload.nama_lengkap;
-  document.getElementById("res-jenjang").textContent = payload.jenjang;
-  document.getElementById("res-jalur").textContent = `${payload.gelombang} • Jalur ${payload.jalur}`;
+  document.getElementById("res-jenjang").textContent =
+    calc && calc.unit.hasProgram
+      ? `${payload.jenjang} (${payload.program})`
+      : payload.jenjang;
+  document.getElementById("res-jalur").textContent = `${payload.gelombang} • ${payload.jalur}`;
   document.getElementById("res-tanggal").textContent = serverData.tanggal_daftar;
   document.getElementById("res-wa").textContent = payload.no_wa;
 
-  // Siapkan tombol Konfirmasi WhatsApp sesuai admin jenjang yang dipilih
+  const resEstimasi = document.getElementById("res-estimasi");
+  if (resEstimasi) {
+    resEstimasi.textContent = payload.estimasi_biaya;
+  }
+
+  // Tampilkan pengingat persyaratan berkas & warna map di Kartu Bukti Digital
+  const resReqBox = document.getElementById("res-requirements");
+  if (resReqBox && calc) {
+    const mapText = calc.unit.mapColor
+      ? payload.jenis_kelamin === "Perempuan"
+        ? calc.unit.mapColor.putri
+        : calc.unit.mapColor.putra
+      : null;
+
+    resReqBox.innerHTML = `
+      <p class="text-xs font-extrabold text-slate-900 mb-1.5">Persyaratan Berkas Fisik yang Perlu Disiapkan:</p>
+      <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-600">
+        ${calc.unit.requirements.map((r) => `<li>${r}</li>`).join("")}
+      </ul>
+      ${
+        mapText
+          ? `<p class="mt-2 text-xs font-bold text-emeraldPrimary">• Masukkan berkas ke: ${mapText}</p>`
+          : ""
+      }
+    `;
+  }
+
   const adminInfo =
     (window.SPMB_ADMINS && window.SPMB_ADMINS[payload.jenjang]) ||
     { phone: "6282281226345" };
 
+  const programLine =
+    calc && calc.unit.hasProgram ? `• Program: *${payload.program}*\n` : "";
+
   const waMessage = encodeURIComponent(
     `Assalamu'alaikum Admin SPMB ${payload.jenjang} SIT AL-KAUTSAR MUKOMUKO.\n\n` +
-    `Saya telah mendaftar secara online dengan data berikut:\n` +
+    `Saya telah mendaftar secara online (Formulir GRATIS) dengan data berikut:\n` +
     `• No. Registrasi: *${serverData.no_registrasi}*\n` +
     `• Nama Calon Murid: *${payload.nama_lengkap}*\n` +
     `• Jenjang: *${payload.jenjang}*\n` +
+    programLine +
     `• Jalur: ${payload.jalur}\n` +
+    `• Estimasi Daftar Ulang: ${payload.estimasi_biaya}\n` +
     `• Status Berkas: ${payload.berkas_menyusul === "Ya (Menyusul via WA)" ? "Menyusul via WA" : "Sudah Diunggah"}\n\n` +
     `Mohon arahan untuk tahap selanjutnya. Terima kasih.`
   );
@@ -370,6 +610,33 @@ function renderStatusCards(records, container) {
         `Assalamu'alaikum Admin, saya ingin menanyakan progres pendaftaran atas nama ${item.nama_lengkap} (${item.no_registrasi}).`
       )}`;
 
+      const programDisplay = item.program && item.program !== "-" ? ` • ${escapeHtml(item.program)}` : "";
+      const estimasiDisplay = item.estimasi_biaya && item.estimasi_biaya !== "-"
+        ? `
+          <div>
+            <span class="text-xs text-slate-500 block">Estimasi Daftar Ulang</span>
+            <strong class="text-emeraldPrimary">${escapeHtml(item.estimasi_biaya)}</strong>
+          </div>
+        `
+        : "";
+
+      // Tampilkan info warna map jika unit memiliki ketentuan map
+      const unitInfo = window.SPMB_DATA && window.SPMB_DATA[item.jenjang];
+      let mapReminderHtml = "";
+      if (unitInfo && unitInfo.mapColor) {
+        const mapLabel =
+          item.jenis_kelamin === "Perempuan"
+            ? unitInfo.mapColor.putri
+            : item.jenis_kelamin === "Laki-laki"
+              ? unitInfo.mapColor.putra
+              : `Putra: ${unitInfo.mapColor.putra} | Putri: ${unitInfo.mapColor.putri}`;
+        mapReminderHtml = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <strong>Pengingat Berkas Fisik:</strong> Masukkan berkas persyaratan ke dalam <strong>${escapeHtml(mapLabel)}</strong> saat verifikasi/observasi.
+          </div>
+        `;
+      }
+
       return `
         <div class="rounded-2xl border border-slate-200 bg-surface p-5 sm:p-6 space-y-4 animate-fade-in">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
@@ -388,18 +655,21 @@ function renderStatusCards(records, container) {
               <strong class="text-slate-900">${escapeHtml(item.nama_lengkap)}</strong>
             </div>
             <div>
-              <span class="text-xs text-slate-500 block">Jenjang / Jalur</span>
-              <strong class="text-slate-900">${escapeHtml(item.jenjang)} (${escapeHtml(item.jalur)})</strong>
+              <span class="text-xs text-slate-500 block">Jenjang &amp; Program</span>
+              <strong class="text-slate-900">${escapeHtml(item.jenjang)}${programDisplay}</strong>
             </div>
             <div>
-              <span class="text-xs text-slate-500 block">Gelombang</span>
-              <span class="text-slate-700 font-medium">${escapeHtml(item.gelombang)}</span>
+              <span class="text-xs text-slate-500 block">Jalur Pendaftaran</span>
+              <span class="text-slate-700 font-medium">${escapeHtml(item.jalur)}</span>
             </div>
             <div>
-              <span class="text-xs text-slate-500 block">Tanggal Daftar</span>
-              <span class="text-slate-700 font-medium">${escapeHtml(item.tanggal_daftar)}</span>
+              <span class="text-xs text-slate-500 block">Gelombang / Tanggal Daftar</span>
+              <span class="text-slate-700 font-medium">${escapeHtml(item.gelombang)} (${escapeHtml(item.tanggal_daftar)})</span>
             </div>
+            ${estimasiDisplay}
           </div>
+
+          ${mapReminderHtml}
 
           <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">Catatan dari Panitia</span>
