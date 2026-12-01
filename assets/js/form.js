@@ -1,12 +1,16 @@
 /**
  * SIT AL-KAUTSAR MUKOMUKO - SPMB 2027/2028
  * Logika Formulir Pendaftaran Multi-Step (Program Full Day/Boarding & Jalur Dinamis),
- * Simulasi Estimasi Biaya Otomatis, Upload Berkas Base64,
+ * Simulasi Estimasi Biaya Otomatis, Upload Berkas via Cloudinary,
  * Kartu Bukti Digital, dan Cek Status Real-Time.
  */
 
-// URL Web App Google Apps Script
+// URL Web App Google Apps Script (Akun belajar.id)
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec";
+
+// Konfigurasi Cloudinary (Mode Unsigned Upload)
+const CLOUDINARY_CLOUD_NAME = "ISI_CLOUD_NAME_ANDA";
+const CLOUDINARY_UPLOAD_PRESET = "ISI_UPLOAD_PRESET_ANDA";
 
 const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "application/pdf"];
@@ -54,7 +58,6 @@ function initRegistrationForm() {
 
   let currentStep = 0;
 
-  // Sinkronisasi opsi Program & Jalur saat Jenjang berubah
   function syncUnitOptions(preferredProgram = null, preferredJalur = null) {
     const unitKey = jenjangSelect.value;
     const unit = window.SPMB_DATA && window.SPMB_DATA[unitKey];
@@ -70,7 +73,6 @@ function initRegistrationForm() {
       return;
     }
 
-    // 1. Atur Program (Full Day / Boarding untuk SMP IT & SMA IT)
     if (unit.hasProgram) {
       programWrapper.classList.remove("hidden");
       programSelect.required = true;
@@ -90,7 +92,6 @@ function initRegistrationForm() {
       programSelect.value = unit.defaultProgram;
     }
 
-    // 2. Atur Pilihan Jalur sesuai Unit
     jalurSelect.innerHTML = unit.jalur
       .map((j) => `<option value="${j.id}">${j.label}</option>`)
       .join("");
@@ -105,7 +106,6 @@ function initRegistrationForm() {
     updateStep4Requirements();
   }
 
-  // Update Info Jalur & Ringkasan Estimasi Biaya
   function updateDynamicCostPreview() {
     const unitKey = jenjangSelect.value;
     if (!unitKey || !window.SPMB_DATA[unitKey]) {
@@ -116,7 +116,7 @@ function initRegistrationForm() {
 
     const programKey = programSelect.value;
     const jalurId = jalurSelect.value;
-    const genderVal = genderSelect.value; // "" | "Laki-laki" | "Perempuan"
+    const genderVal = genderSelect.value;
 
     const calcPutra = window.SPMB_UTILS.calculateEstimate(unitKey, programKey, jalurId, "putra");
     const calcPutri = window.SPMB_UTILS.calculateEstimate(unitKey, programKey, jalurId, "putri");
@@ -124,7 +124,6 @@ function initRegistrationForm() {
 
     const { unit, program, jalur } = calcPutra;
 
-    // Tampilkan Detail Jalur
     jalurDetailCard.classList.remove("hidden");
     jalurDetailCard.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
@@ -141,7 +140,6 @@ function initRegistrationForm() {
       <p class="text-[11px] text-amber-800 mt-1.5 font-medium">*Ketentuan: Potongan biaya tidak akumulatif (hanya berlaku satu jalur).</p>
     `;
 
-    // Tampilkan Estimasi Biaya Daftar Ulang
     costPreviewCard.classList.remove("hidden");
     let estimasiHtml = "";
 
@@ -198,7 +196,6 @@ function initRegistrationForm() {
     `;
   }
 
-  // Update Daftar Persyaratan Berkas di Step 4 sesuai unit & jenis kelamin
   function updateStep4Requirements() {
     if (!step4ReqBox) return;
     const unitKey = jenjangSelect.value;
@@ -238,7 +235,6 @@ function initRegistrationForm() {
     updateStep4Requirements();
   });
 
-  // Auto-select jenjang, program, dan jalur dari parameter URL
   const urlParams = new URLSearchParams(window.location.search);
   const preJenjang = urlParams.get("jenjang");
   const preProgram = urlParams.get("program");
@@ -252,7 +248,6 @@ function initRegistrationForm() {
     }
   }
 
-  // Toggle opsi "Berkas Menyusul via WhatsApp"
   const berkasMenyusulCheckbox = document.getElementById("berkas_menyusul");
   const uploadFields = document.getElementById("upload-fields");
   if (berkasMenyusulCheckbox && uploadFields) {
@@ -352,41 +347,65 @@ function initRegistrationForm() {
     }
   });
 
-  // Submit Formulir ke Google Apps Script
+  // Submit Formulir: Upload file ke Cloudinary -> Kirim Data & Link ke Google Sheets
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!validateCurrentStep()) return;
-
-    if (GAS_WEB_APP_URL.includes("PASTE_URL_WEB_APP")) {
-      showAlert(
-        "URL Google Apps Script belum dipasang di file assets/js/form.js. Silakan deploy Code.gs terlebih dahulu."
-      );
-      return;
-    }
 
     const fileKkInput = document.getElementById("file_kk");
     const filePendukungInput = document.getElementById("file_berkas_pendukung");
     const isMenyusul = berkasMenyusulCheckbox.checked;
 
-    let kkData = null;
-    let pendukungData = null;
+    const kkFile = !isMenyusul && fileKkInput && fileKkInput.files[0] ? fileKkInput.files[0] : null;
+    const pendukungFile =
+      !isMenyusul && filePendukungInput && filePendukungInput.files[0]
+        ? filePendukungInput.files[0]
+        : null;
 
+    // Validasi ukuran & tipe file sebelum unggah
     try {
-      if (!isMenyusul && fileKkInput && fileKkInput.files[0]) {
-        kkData = await readFileAsBase64(fileKkInput.files[0]);
-      }
-      if (!isMenyusul && filePendukungInput && filePendukungInput.files[0]) {
-        pendukungData = await readFileAsBase64(filePendukungInput.files[0]);
-      }
+      if (kkFile) validateFileBeforeUpload(kkFile);
+      if (pendukungFile) validateFileBeforeUpload(pendukungFile);
     } catch (fileErr) {
       showAlert(fileErr.message);
       return;
     }
 
-    btnSubmit.disabled = true;
-    btnSubmitText.textContent = "Mengirim Data...";
+    if ((kkFile || pendukungFile) && CLOUDINARY_CLOUD_NAME.includes("ISI_CLOUD_NAME")) {
+      showAlert(
+        "Konfigurasi CLOUDINARY_CLOUD_NAME dan CLOUDINARY_UPLOAD_PRESET belum diisi di file assets/js/form.js."
+      );
+      return;
+    }
 
+    btnSubmit.disabled = true;
+    const namaCalon = document.getElementById("nama_lengkap").value.trim();
     const unitKey = jenjangSelect.value;
+
+    let linkKK = "-";
+    let linkPendukung = "-";
+
+    try {
+      if (kkFile) {
+        btnSubmitText.textContent = "Mengunggah Kartu Keluarga...";
+        linkKK = await uploadFileToCloudinary(kkFile, `${unitKey}_KK_${namaCalon}`);
+      }
+      if (pendukungFile) {
+        btnSubmitText.textContent = "Mengunggah Berkas Pendukung...";
+        linkPendukung = await uploadFileToCloudinary(
+          pendukungFile,
+          `${unitKey}_Berkas_${namaCalon}`
+        );
+      }
+    } catch (uploadErr) {
+      showAlert(`Gagal mengunggah berkas: ${uploadErr.message}`);
+      btnSubmit.disabled = false;
+      btnSubmitText.textContent = "Kirim Pendaftaran";
+      return;
+    }
+
+    btnSubmitText.textContent = "Menyimpan Pendaftaran...";
+
     const programKey = programSelect.value;
     const jalurId = jalurSelect.value;
     const genderVal = genderSelect.value;
@@ -400,13 +419,19 @@ function initRegistrationForm() {
         : window.SPMB_UTILS.formatRupiah(calc.finalTotal)
       : "-";
 
+    const statusBerkasText = isMenyusul
+      ? "Ya (Menyusul via WA)"
+      : linkKK !== "-" || linkPendukung !== "-"
+        ? "Sudah Diunggah Online"
+        : "Belum Diunggah (Kirim via WA)";
+
     const payload = {
       jenjang: unitKey,
       program: programLabel,
       gelombang: document.getElementById("gelombang").value,
       jalur: jalurLabel,
       estimasi_biaya: estimasiText,
-      nama_lengkap: document.getElementById("nama_lengkap").value.trim(),
+      nama_lengkap: namaCalon,
       nik: document.getElementById("nik").value.trim(),
       tempat_lahir: document.getElementById("tempat_lahir").value.trim(),
       tanggal_lahir: document.getElementById("tanggal_lahir").value,
@@ -419,9 +444,9 @@ function initRegistrationForm() {
       no_wa: normalizePhone(document.getElementById("no_wa").value),
       pekerjaan_ortu: document.getElementById("pekerjaan_ortu").value.trim(),
       alamat: document.getElementById("alamat").value.trim(),
-      berkas_menyusul: isMenyusul ? "Ya (Menyusul via WA)" : "Tidak",
-      file_kk: kkData,
-      file_berkas_pendukung: pendukungData
+      berkas_menyusul: statusBerkasText,
+      link_kk: linkKK,
+      link_berkas_pendukung: linkPendukung
     };
 
     try {
@@ -439,36 +464,42 @@ function initRegistrationForm() {
         throw new Error(result.message || "Terjadi kesalahan saat menyimpan data.");
       }
     } catch (err) {
-      showAlert(`Gagal mengirim pendaftaran: ${err.message}. Pastikan koneksi internet stabil dan coba lagi.`);
+      showAlert(`Gagal menyimpan pendaftaran: ${err.message}. Pastikan koneksi internet stabil dan coba lagi.`);
       btnSubmit.disabled = false;
       btnSubmitText.textContent = "Kirim Pendaftaran";
     }
   });
 }
 
-function readFileAsBase64(file) {
-  return new Promise((resolve, reject) => {
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      reject(new Error(`Ukuran file "${file.name}" melebihi batas maksimal 2 MB.`));
-      return;
-    }
-    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-      reject(new Error(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau PDF.`));
-      return;
-    }
+function validateFileBeforeUpload(file) {
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    throw new Error(`Ukuran file "${file.name}" melebihi batas maksimal 2 MB.`);
+  }
+  if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+    throw new Error(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau PDF.`);
+  }
+}
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64String = reader.result.split(",")[1];
-      resolve({
-        name: file.name,
-        mimeType: file.type,
-        base64: base64String
-      });
-    };
-    reader.onerror = () => reject(new Error("Gagal membaca file yang dipilih."));
-    reader.readAsDataURL(file);
+async function uploadFileToCloudinary(file, labelPrefix) {
+  const safePrefix = labelPrefix.replace(/[^a-zA-Z0-9_\-]/g, "_");
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("public_id", `${safePrefix}_${Date.now()}`);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    body: formData
   });
+
+  const data = await response.json();
+  if (!response.ok || !data.secure_url) {
+    const msg = (data.error && data.error.message) || "Server penyimpanan menolak unggahan.";
+    throw new Error(msg);
+  }
+
+  return data.secure_url;
 }
 
 function renderSuccessReceipt(serverData, payload, calc) {
@@ -493,7 +524,6 @@ function renderSuccessReceipt(serverData, payload, calc) {
     resEstimasi.textContent = payload.estimasi_biaya;
   }
 
-  // Tampilkan pengingat persyaratan berkas & warna map di Kartu Bukti Digital
   const resReqBox = document.getElementById("res-requirements");
   if (resReqBox && calc) {
     const mapText = calc.unit.mapColor
@@ -531,7 +561,7 @@ function renderSuccessReceipt(serverData, payload, calc) {
     programLine +
     `• Jalur: ${payload.jalur}\n` +
     `• Estimasi Daftar Ulang: ${payload.estimasi_biaya}\n` +
-    `• Status Berkas: ${payload.berkas_menyusul === "Ya (Menyusul via WA)" ? "Menyusul via WA" : "Sudah Diunggah"}\n\n` +
+    `• Status Berkas: ${payload.berkas_menyusul}\n\n` +
     `Mohon arahan untuk tahap selanjutnya. Terima kasih.`
   );
 
@@ -564,13 +594,6 @@ function initStatusSearch() {
     errorBox.classList.add("hidden");
     resultContainer.classList.add("hidden");
     resultContainer.innerHTML = "";
-
-    if (GAS_WEB_APP_URL.includes("PASTE_URL_WEB_APP")) {
-      errorText.textContent =
-        "URL Google Apps Script belum dikonfigurasi di file assets/js/form.js.";
-      errorBox.classList.remove("hidden");
-      return;
-    }
 
     btnSearch.disabled = true;
     btnText.textContent = "Mencari Data...";
@@ -620,7 +643,6 @@ function renderStatusCards(records, container) {
         `
         : "";
 
-      // Tampilkan info warna map jika unit memiliki ketentuan map
       const unitInfo = window.SPMB_DATA && window.SPMB_DATA[item.jenjang];
       let mapReminderHtml = "";
       if (unitInfo && unitInfo.mapColor) {
