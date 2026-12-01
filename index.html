@@ -4,13 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPMB 2027/2028 | SIT AL-KAUTSAR MUKOMUKO</title>
-  <meta name="description" content="Sistem Penerimaan Murid Baru (SPMB) Tahun Ajaran 2027/2028 SIT AL-KAUTSAR MUKOMUKO - Yayasan AL-AMANAH MUKOMUKO. Dibuka jenjang PAUD IT 1, PAUD IT 2, SD IT, SMP IT, dan SMA IT." />
-
+  <meta name="description" content="Sistem Penerimaan Murid Baru (SPMB) Tahun Ajaran 2027/2028 SIT AL-KAUTSAR MUKOMUKO - Yayasan AL-AMANAH MUKOMUKO. Pendaftaran GRATIS untuk jenjang PAUD IT 1, PAUD IT 2, SD IT, SMP IT, dan SMA IT (Full Day &amp; Boarding)." />
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -31,15 +29,12 @@
       }
     }
   </script>
-
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
   <!-- Custom CSS -->
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body class="bg-surface text-slate-800 font-sans antialiased selection:bg-emeraldPrimary selection:text-white">
-
   <!-- ==================== NAVBAR STICKY ==================== -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -54,42 +49,40 @@
             <span class="block text-xs font-semibold text-slate-500">MUKOMUKO • SPMB 2027/2028</span>
           </div>
         </a>
-
         <!-- Desktop Menu -->
         <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-600">
           <a href="#beranda" class="hover:text-emeraldPrimary transition">Beranda</a>
           <a href="#jenjang" class="hover:text-emeraldPrimary transition">Jenjang</a>
-          <a href="#alur-biaya" class="hover:text-emeraldPrimary transition">Alur &amp; Biaya</a>
+          <a href="#alur-biaya" class="hover:text-emeraldPrimary transition">Alur</a>
+          <a href="#rincian-biaya" class="hover:text-emeraldPrimary transition">Biaya &amp; Syarat</a>
           <a href="#faq" class="hover:text-emeraldPrimary transition">FAQ</a>
         </nav>
-
         <!-- Desktop Action Buttons -->
         <div class="hidden lg:flex items-center gap-3">
           <a href="cek-status.html" class="px-4 py-2.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary font-bold text-sm hover:bg-emerald-50 transition">
             Cek Status
           </a>
           <a href="daftar.html" class="px-5 py-2.5 rounded-xl bg-amberAccent text-white font-bold text-sm hover:bg-amberHover shadow-md shadow-amber-600/20 transition flex items-center gap-2">
-            <span>Daftar Sekarang</span>
+            <span>Daftar Gratis</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
         </div>
-
         <!-- Mobile Menu Button -->
         <button id="mobile-menu-btn" type="button" aria-label="Buka Menu" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition">
           <i data-lucide="menu" class="w-6 h-6"></i>
         </button>
       </div>
     </div>
-
     <!-- Mobile Navigation Drawer -->
     <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-6 space-y-3 shadow-lg">
       <a href="#beranda" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">Beranda</a>
       <a href="#jenjang" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">Jenjang Pendidikan</a>
-      <a href="#alur-biaya" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">Alur &amp; Biaya</a>
+      <a href="#alur-biaya" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">Alur Pendaftaran</a>
+      <a href="#rincian-biaya" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">Biaya &amp; Persyaratan</a>
       <a href="#faq" class="mobile-nav-link block px-3 py-2.5 rounded-lg font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emeraldPrimary">FAQ</a>
       <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3">
         <a href="cek-status.html" class="text-center py-3 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary font-bold text-sm">Cek Status</a>
-        <a href="daftar.html" class="text-center py-3 rounded-xl bg-amberAccent text-white font-bold text-sm">Daftar Sekarang</a>
+        <a href="daftar.html" class="text-center py-3 rounded-xl bg-amberAccent text-white font-bold text-sm">Daftar Gratis</a>
       </div>
     </div>
   </header>
@@ -98,53 +91,53 @@
   <section id="beranda" class="relative overflow-hidden bg-gradient-to-br from-emeraldPrimary via-emerald-800 to-emeraldDark text-white">
     <!-- Decorative Islamic Geometric Pattern Overlay -->
     <div class="absolute inset-0 hero-pattern opacity-10 pointer-events-none"></div>
-
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24">
       <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <!-- Left Copy -->
         <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-sm text-amber-300 text-xs sm:text-sm font-bold">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            Pendaftaran Gelombang 1 TA 2027/2028 Resmi Dibuka
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-sm text-amber-300 text-xs sm:text-sm font-bold">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+              SPMB TA 2027/2028 Resmi Dibuka
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amberAccent text-white text-xs sm:text-sm font-extrabold shadow-md">
+              <i data-lucide="badge-check" class="w-4 h-4"></i>
+              BIAYA PENDAFTARAN 100% GRATIS
+            </span>
           </div>
-
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
             Mencetak Generasi <span class="text-amber-300">Qur'ani, Berakhlak Mulia,</span> &amp; Berprestasi Global
           </h1>
-
           <p class="text-emerald-100 text-base sm:text-lg leading-relaxed max-w-2xl">
-            Selamat datang di portal resmi Sistem Penerimaan Murid Baru (SPMB) <strong>SIT AL-KAUTSAR MUKOMUKO</strong> di bawah naungan <strong>Yayasan AL-AMANAH MUKOMUKO</strong>. Pendaftaran mudah dari rumah, tanpa perlu membuat akun atau kata sandi.
+            Portal resmi Sistem Penerimaan Murid Baru (SPMB) <strong>SIT AL-KAUTSAR MUKOMUKO</strong> di bawah naungan <strong>Yayasan AL-AMANAH MUKOMUKO</strong>. Pendaftaran <strong>GRATIS tanpa biaya formulir</strong> dan langsung dari rumah tanpa perlu membuat akun.
           </p>
-
           <!-- CTA Buttons -->
           <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
             <a href="daftar.html" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-base shadow-lg shadow-black/20 transition">
               <i data-lucide="file-pen-line" class="w-5 h-5"></i>
-              <span>Daftar Sekarang</span>
+              <span>Daftar Sekarang (Gratis)</span>
             </a>
-            <a href="#alur-biaya" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-base backdrop-blur-sm transition">
-              <i data-lucide="download" class="w-5 h-5"></i>
-              <span>Unduh Brosur &amp; Biaya</span>
+            <a href="#rincian-biaya" class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-base backdrop-blur-sm transition">
+              <i data-lucide="calculator" class="w-5 h-5"></i>
+              <span>Simulasi &amp; Rincian Biaya</span>
             </a>
           </div>
-
           <!-- Trust Indicators -->
           <div class="pt-4 flex flex-wrap items-center gap-6 text-sm text-emerald-100">
             <div class="flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-300"></i>
-              <span>5 Unit Pendidikan Terpadu</span>
+              <span>Formulir Gratis (Rp 0)</span>
             </div>
             <div class="flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-300"></i>
-              <span>Daftar Online 5 Menit</span>
+              <span>Tersedia Full Day &amp; Boarding</span>
             </div>
             <div class="flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-300"></i>
-              <span>Kabupaten Mukomuko</span>
+              <span>Potongan Alumni s.d. 50%</span>
             </div>
           </div>
         </div>
-
         <!-- Right Visual Card (School Highlight) -->
         <div class="lg:col-span-5">
           <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
@@ -158,15 +151,14 @@
                 PAUD IT 1 • PAUD IT 2 • SD IT • SMP IT • SMA IT
               </span>
             </div>
-
             <div class="grid grid-cols-3 gap-3 text-center">
               <div class="bg-white/10 rounded-xl p-3">
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-300">5</div>
-                <div class="text-[11px] sm:text-xs text-emerald-100 font-medium">Jenjang IT</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-300">GRATIS</div>
+                <div class="text-[11px] sm:text-xs text-emerald-100 font-medium">Biaya Daftar</div>
               </div>
               <div class="bg-white/10 rounded-xl p-3">
-                <div class="text-xl sm:text-2xl font-extrabold text-amber-300">100%</div>
-                <div class="text-[11px] sm:text-xs text-emerald-100 font-medium">Online Mudah</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-amber-300">5</div>
+                <div class="text-[11px] sm:text-xs text-emerald-100 font-medium">Unit Jenjang IT</div>
               </div>
               <div class="bg-white/10 rounded-xl p-3">
                 <div class="text-xl sm:text-2xl font-extrabold text-amber-300">JSIT</div>
@@ -182,43 +174,40 @@
   <!-- ==================== QUICK INFO BAR (4 KARTU) ==================== -->
   <section class="relative z-10 -mt-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Card 1 -->
+      <!-- Card 1: Biaya Pendaftaran Gratis -->
+      <div class="bg-white rounded-2xl p-5 border-2 border-amberAccent/50 shadow-md flex items-start gap-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amberAccent flex items-center justify-center shrink-0">
+          <i data-lucide="gift" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-amberAccent">Biaya Pendaftaran</p>
+          <p class="text-base font-extrabold text-slate-900 mt-0.5">100% GRATIS (Rp 0)</p>
+          <p class="text-xs text-slate-500 mt-0.5">Berlaku untuk seluruh 5 unit</p>
+        </div>
+      </div>
+      <!-- Card 2: Promo Alumni Januari 2027 -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md flex items-start gap-4">
         <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center shrink-0">
           <i data-lucide="calendar-days" class="w-6 h-6"></i>
         </div>
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Periode Pendaftaran</p>
-          <p class="text-sm font-bold text-slate-900 mt-0.5">Gelombang 1 &amp; 2</p>
-          <p class="text-xs text-slate-500 mt-0.5">Nov 2026 – Mei 2027</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Promo Alumni &amp; Awal</p>
+          <p class="text-sm font-bold text-slate-900 mt-0.5">2 – 31 Januari 2027</p>
+          <p class="text-xs text-slate-500 mt-0.5">Potongan s.d. 50% (kuota terbatas)</p>
         </div>
       </div>
-
-      <!-- Card 2 -->
-      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md flex items-start gap-4">
-        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amberAccent flex items-center justify-center shrink-0">
-          <i data-lucide="wallet" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Biaya Formulir</p>
-          <p class="text-sm font-bold text-slate-900 mt-0.5">Mulai Rp 150.000</p>
-          <p class="text-xs text-slate-500 mt-0.5">Potongan khusus jalur Indent</p>
-        </div>
-      </div>
-
-      <!-- Card 3 -->
+      <!-- Card 3: Program & Jalur -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md flex items-start gap-4">
         <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center shrink-0">
           <i data-lucide="users" class="w-6 h-6"></i>
         </div>
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Jalur Pendaftaran</p>
-          <p class="text-sm font-bold text-slate-900 mt-0.5">Reguler, Prestasi, Indent</p>
-          <p class="text-xs text-slate-500 mt-0.5">Kuota terbatas per rombel</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Program &amp; Jalur</p>
+          <p class="text-sm font-bold text-slate-900 mt-0.5">Full Day &amp; Boarding</p>
+          <p class="text-xs text-slate-500 mt-0.5">Reguler, Alumni, Prestasi, Beasiswa</p>
         </div>
       </div>
-
-      <!-- Card 4 -->
+      <!-- Card 4: Kontak Cepat -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-md flex items-start gap-4">
         <div class="w-11 h-11 rounded-xl bg-amber-50 text-amberAccent flex items-center justify-center shrink-0">
           <i data-lucide="headphones" class="w-6 h-6"></i>
@@ -238,13 +227,13 @@
   <section id="jenjang" class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center max-w-2xl mx-auto mb-12">
       <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold uppercase tracking-wider mb-3">
-        Unit Pendidikan Dibuka
+        5 Unit Pendidikan Dibuka
       </span>
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
         Pilih Jenjang Pendidikan Putra-Putri Anda
       </h2>
       <p class="text-slate-600 mt-3 text-sm sm:text-base">
-        Klik tombol <strong>Daftar Jenjang Ini</strong> untuk langsung menuju formulir pendaftaran dengan pilihan jenjang otomatis terisi.
+        Pendaftaran online <strong>GRATIS</strong>. Klik <strong>Daftar Jenjang Ini</strong> untuk langsung menuju formulir dengan jenjang otomatis terpilih.
       </p>
     </div>
 
@@ -256,12 +245,22 @@
             <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center">
               <i data-lucide="smile" class="w-6 h-6"></i>
             </span>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Dibuka</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Daftar Gratis</span>
           </div>
           <h3 class="text-xl font-extrabold text-slate-900">PAUD IT 1 Al-Kautsar</h3>
           <p class="text-sm text-slate-600 mt-2 leading-relaxed">
             Pendidikan usia dini berbasis bermain yang menyenangkan untuk menumbuhkan cinta Al-Qur'an, kemandirian, dan motorik anak.
           </p>
+          <div class="mt-4 p-3 rounded-xl bg-surface border border-slate-200/80 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">SPP Juli 2027</span>
+              <strong class="text-slate-800">Rp 170.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Total Daftar Ulang</span>
+              <strong class="text-emeraldPrimary">Mulai Rp 2.740.000</strong>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 mt-4">
             <span class="badge-feature">Pembiasaan Adab</span>
             <span class="badge-feature">Hafalan Juz 30</span>
@@ -281,12 +280,22 @@
             <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center">
               <i data-lucide="sparkles" class="w-6 h-6"></i>
             </span>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Dibuka</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Daftar Gratis</span>
           </div>
           <h3 class="text-xl font-extrabold text-slate-900">PAUD IT 2 Al-Kautsar</h3>
           <p class="text-sm text-slate-600 mt-2 leading-relaxed">
             Layanan PAUD Islam Terpadu dengan lingkungan belajar ramah anak, stimulasi pra-literasi, dan karakter Islami sejak dini.
           </p>
+          <div class="mt-4 p-3 rounded-xl bg-surface border border-slate-200/80 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">SPP Juli 2027</span>
+              <strong class="text-slate-800">Rp 150.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Total Daftar Ulang</span>
+              <strong class="text-emeraldPrimary">Mulai Rp 2.720.000</strong>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 mt-4">
             <span class="badge-feature">Tahfizh Ceria</span>
             <span class="badge-feature">Bina Pribadi Islami</span>
@@ -306,16 +315,26 @@
             <span class="w-12 h-12 rounded-xl bg-amber-50 text-amberAccent flex items-center justify-center">
               <i data-lucide="book-open" class="w-6 h-6"></i>
             </span>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Dibuka</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Daftar Gratis</span>
           </div>
-          <h3 class="text-xl font-extrabold text-slate-900">SD IT Al-Kautsar</h3>
+          <h3 class="text-xl font-extrabold text-slate-900">SDIT Al-Kautsar</h3>
           <p class="text-sm text-slate-600 mt-2 leading-relaxed">
             Memadukan Kurikulum Nasional dengan kurikulum khas JSIT untuk membangun fondasi akademik kuat, ibadah tertib, dan hafalan Al-Qur'an.
           </p>
+          <div class="mt-4 p-3 rounded-xl bg-surface border border-slate-200/80 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Total Reguler</span>
+              <strong class="text-slate-800">Rp 6.950.000 / 7.000.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Alumni PAUD (50%)</span>
+              <strong class="text-amberAccent">Mulai Rp 3.475.000</strong>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 mt-4">
-            <span class="badge-feature">Tahfizh Qur'an</span>
-            <span class="badge-feature">Kurikulum Terpadu</span>
             <span class="badge-feature">Full Day School</span>
+            <span class="badge-feature">5 Stel Seragam</span>
+            <span class="badge-feature">Potongan Saudara</span>
           </div>
         </div>
         <a href="daftar.html?jenjang=SD%20IT" class="mt-6 w-full py-3 px-4 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-sm text-center transition flex items-center justify-center gap-2">
@@ -331,16 +350,30 @@
             <span class="w-12 h-12 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center">
               <i data-lucide="award" class="w-6 h-6"></i>
             </span>
-            <span class="px-3 py-1 rounded-full bg-amber-100 text-amberAccent text-xs font-bold">Kuota Terbatas</span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amberAccent text-xs font-bold">Kuota 96 Siswa</span>
           </div>
-          <h3 class="text-xl font-extrabold text-slate-900">SMP IT Al-Kautsar</h3>
+          <h3 class="text-xl font-extrabold text-slate-900">SMPIT Al-Kautsar</h3>
           <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            Membentuk remaja tangguh berkarakter pemimpin, unggul dalam sains, literasi digital, bahasa, dan pembinaan tahfizh intensif.
+            Membentuk remaja tangguh berkarakter pemimpin, unggul dalam sains, literasi digital, dan pembinaan tahfizh. Tersedia <strong>Full Day &amp; Boarding</strong>.
           </p>
+          <div class="mt-4 p-3 rounded-xl bg-surface border border-slate-200/80 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Full Day (Normal)</span>
+              <strong class="text-slate-800">Mulai Rp 8.110.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Boarding (Normal)</span>
+              <strong class="text-slate-800">Mulai Rp 8.860.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Alumni SDIT (50%)</span>
+              <strong class="text-amberAccent">Mulai Rp 4.055.000</strong>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 mt-4">
-            <span class="badge-feature">Tahfizh Intensif</span>
-            <span class="badge-feature">Bina Pribadi Islami</span>
-            <span class="badge-feature">Klub Olimpiade</span>
+            <span class="badge-feature">Full Day &amp; Boarding</span>
+            <span class="badge-feature">Beasiswa Yatim 100%</span>
+            <span class="badge-feature">Jalur Prestasi</span>
           </div>
         </div>
         <a href="daftar.html?jenjang=SMP%20IT" class="mt-6 w-full py-3 px-4 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-sm text-center transition flex items-center justify-center gap-2">
@@ -356,16 +389,30 @@
             <span class="w-12 h-12 rounded-xl bg-amber-50 text-amberAccent flex items-center justify-center">
               <i data-lucide="compass" class="w-6 h-6"></i>
             </span>
-            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Dibuka</span>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">Bisa Cicil 6 Bln</span>
           </div>
-          <h3 class="text-xl font-extrabold text-slate-900">SMA IT Al-Kautsar</h3>
+          <h3 class="text-xl font-extrabold text-slate-900">SMAIT Al-Kautsar</h3>
           <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-            Mempersiapkan lulusan siap masuk Perguruan Tinggi Negeri/Swasta terbaik dengan bekal akidah kokoh, kepemimpinan, dan kemandirian.
+            Mempersiapkan lulusan siap masuk PTN/PTS terbaik dengan akidah kokoh dan kepemimpinan. Tersedia <strong>Full Day &amp; Boarding</strong> (antar jemput Sukarame).
           </p>
+          <div class="mt-4 p-3 rounded-xl bg-surface border border-slate-200/80 text-xs space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Full Day (Normal)</span>
+              <strong class="text-slate-800">Mulai Rp 8.700.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Boarding (Normal)</span>
+              <strong class="text-slate-800">Mulai Rp 10.300.000</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Alumni SMPIT (50%)</span>
+              <strong class="text-amberAccent">Mulai Rp 4.350.000</strong>
+            </div>
+          </div>
           <div class="flex flex-wrap gap-2 mt-4">
-            <span class="badge-feature">Bimbingan PTN</span>
-            <span class="badge-feature">Tahfizh &amp; Bahasa</span>
-            <span class="badge-feature">Leadership Camp</span>
+            <span class="badge-feature">Full Day &amp; Boarding</span>
+            <span class="badge-feature">Tahfizh Min. 3 Juz</span>
+            <span class="badge-feature">Bonus Lunas Rp 100rb</span>
           </div>
         </div>
         <a href="daftar.html?jenjang=SMA%20IT" class="mt-6 w-full py-3 px-4 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-sm text-center transition flex items-center justify-center gap-2">
@@ -380,9 +427,9 @@
           <span class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center mb-4">
             <i data-lucide="message-circle-question" class="w-6 h-6 text-amber-300"></i>
           </span>
-          <h3 class="text-xl font-extrabold">Bingung Memilih Jalur?</h3>
+          <h3 class="text-xl font-extrabold">Bingung Memilih Jalur atau Program?</h3>
           <p class="text-sm text-emerald-100 mt-2 leading-relaxed">
-            Tim Panitia SPMB SIT AL-KAUTSAR MUKOMUKO siap membantu konsultasi jenjang, jadwal observasi, hingga informasi beasiswa.
+            Tim Panitia SPMB SIT AL-KAUTSAR MUKOMUKO siap membantu konsultasi jenjang, pilihan Full Day/Boarding, skema cicilan, hingga informasi beasiswa dhuafa &amp; yatim piatu.
           </p>
         </div>
         <button type="button" onclick="openWaModal()" class="mt-6 w-full py-3 px-4 rounded-xl bg-white text-emeraldPrimary hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
@@ -400,22 +447,21 @@
         <!-- 4 Langkah Visual -->
         <div class="lg:col-span-7">
           <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amberAccent text-xs font-bold uppercase tracking-wider mb-3">
-            Mudah &amp; Tanpa Login
+            Gratis &amp; Tanpa Login
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
             4 Langkah Mudah Pendaftaran SPMB
           </h2>
           <p class="text-slate-600 mt-2 text-sm sm:text-base">
-            Orang tua dapat mendaftarkan ananda kapan saja langsung dari HP tanpa perlu mengingat password.
+            Orang tua dapat mendaftarkan ananda kapan saja langsung dari HP tanpa biaya formulir dan tanpa perlu mengingat password.
           </p>
-
           <div class="mt-8 space-y-5">
             <!-- Step 1 -->
             <div class="flex gap-4 items-start">
               <div class="w-10 h-10 rounded-full bg-emeraldPrimary text-white font-extrabold flex items-center justify-center shrink-0 shadow">1</div>
               <div>
-                <h3 class="font-bold text-slate-900">Isi Formulir Online</h3>
-                <p class="text-sm text-slate-600 mt-0.5">Pilih jenjang pendidikan, lengkapi biodata calon murid, data orang tua, dan alamat domisili.</p>
+                <h3 class="font-bold text-slate-900">Isi Formulir Online (Gratis)</h3>
+                <p class="text-sm text-slate-600 mt-0.5">Pilih jenjang pendidikan, program (Full Day / Boarding untuk SMP &amp; SMA), jalur pendaftaran, serta lengkapi biodata calon murid &amp; orang tua.</p>
               </div>
             </div>
             <!-- Step 2 -->
@@ -423,7 +469,7 @@
               <div class="w-10 h-10 rounded-full bg-emeraldPrimary text-white font-extrabold flex items-center justify-center shrink-0 shadow">2</div>
               <div>
                 <h3 class="font-bold text-slate-900">Unggah Berkas atau Kirim Menyusul</h3>
-                <p class="text-sm text-slate-600 mt-0.5">Unggah Kartu Keluarga &amp; bukti transfer biaya formulir, atau pilih opsi kirim menyusul lewat WhatsApp.</p>
+                <p class="text-sm text-slate-600 mt-0.5">Unggah Kartu Keluarga &amp; berkas pendukung jalur (piagam/raport/SKL jika ada), atau centang opsi kirim menyusul lewat WhatsApp.</p>
               </div>
             </div>
             <!-- Step 3 -->
@@ -431,20 +477,19 @@
               <div class="w-10 h-10 rounded-full bg-emeraldPrimary text-white font-extrabold flex items-center justify-center shrink-0 shadow">3</div>
               <div>
                 <h3 class="font-bold text-slate-900">Simpan Bukti &amp; Konfirmasi WhatsApp</h3>
-                <p class="text-sm text-slate-600 mt-0.5">Unduh/cetak Kartu Bukti Pendaftaran Digital berisi Nomor Registrasi, lalu klik konfirmasi ke Admin.</p>
+                <p class="text-sm text-slate-600 mt-0.5">Cetak/simpan Kartu Bukti Pendaftaran Digital berisi Nomor Registrasi &amp; rincian map berkas, lalu klik tombol konfirmasi ke Admin unit.</p>
               </div>
             </div>
             <!-- Step 4 -->
             <div class="flex gap-4 items-start">
               <div class="w-10 h-10 rounded-full bg-amberAccent text-white font-extrabold flex items-center justify-center shrink-0 shadow">4</div>
               <div>
-                <h3 class="font-bold text-slate-900">Observasi &amp; Cek Status Kelulusan</h3>
-                <p class="text-sm text-slate-600 mt-0.5">Ikuti jadwal observasi sesuai arahan panitia dan pantau status kapan saja di menu <strong>Cek Status</strong>.</p>
+                <h3 class="font-bold text-slate-900">Observasi, Daftar Ulang &amp; Cek Status</h3>
+                <p class="text-sm text-slate-600 mt-0.5">Ikuti observasi sesuai jadwal panitia, serahkan berkas fisik, dan pantau status kelulusan kapan saja di halaman <strong>Cek Status</strong>.</p>
               </div>
             </div>
           </div>
         </div>
-
         <!-- Video Panduan Embed -->
         <div class="lg:col-span-5">
           <div class="bg-slate-900 rounded-3xl p-3 shadow-xl border border-slate-800">
@@ -472,96 +517,124 @@
         </div>
       </div>
 
-      <!-- ==================== KEUNGGULAN & TRANSPARANSI BIAYA ==================== -->
-      <div class="mt-20 pt-16 border-t border-slate-200">
-        <div class="grid lg:grid-cols-12 gap-10 items-start">
-          <!-- Keunggulan SIT -->
-          <div class="lg:col-span-5 space-y-5">
-            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold uppercase tracking-wider">
-              Mengapa SIT Al-Kautsar?
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Pendidikan Terpadu Berkarakter Islami
-            </h2>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-4 pt-2">
-              <div class="p-4 rounded-xl bg-surface border border-slate-200/80 flex gap-3.5">
-                <i data-lucide="book-heart" class="w-6 h-6 text-emeraldPrimary shrink-0 mt-0.5"></i>
-                <div>
-                  <h4 class="font-bold text-slate-900 text-sm">Program Tahfizh Terstruktur</h4>
-                  <p class="text-xs text-slate-600 mt-1">Target hafalan terukur dengan bimbingan guru tahfizh bersanad dan mutaba'ah harian.</p>
-                </div>
-              </div>
-              <div class="p-4 rounded-xl bg-surface border border-slate-200/80 flex gap-3.5">
-                <i data-lucide="shield-check" class="w-6 h-6 text-emeraldPrimary shrink-0 mt-0.5"></i>
-                <div>
-                  <h4 class="font-bold text-slate-900 text-sm">Lingkungan Aman &amp; Islami</h4>
-                  <p class="text-xs text-slate-600 mt-1">Pembiasaan adab, shalat berjamaah, dan pendampingan karakter (Bina Pribadi Islami).</p>
-                </div>
-              </div>
-              <div class="p-4 rounded-xl bg-surface border border-slate-200/80 flex gap-3.5">
-                <i data-lucide="trophy" class="w-6 h-6 text-amberAccent shrink-0 mt-0.5"></i>
-                <div>
-                  <h4 class="font-bold text-slate-900 text-sm">Program Beasiswa &amp; Indent</h4>
-                  <p class="text-xs text-slate-600 mt-1">Tersedia potongan uang pangkal untuk pendaftar Indent, Alumni/Saudara Kandung, dan Jalur Prestasi.</p>
-                </div>
-              </div>
-            </div>
+      <!-- ==================== EKSPLORASI BIAYA, JALUR, & SYARAT INTERAKTIF ==================== -->
+      <div id="rincian-biaya" class="mt-20 pt-16 border-t border-slate-200 scroll-mt-24">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold uppercase tracking-wider mb-3">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Transparansi Pembiayaan TP. 2027/2028
+          </span>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+            Rincian Biaya Daftar Ulang, Jalur Potongan &amp; Syarat Berkas
+          </h2>
+          <p class="text-slate-600 mt-2.5 text-sm sm:text-base">
+            <strong>Biaya Formulir Pendaftaran GRATIS (Rp 0)</strong> untuk semua unit. Pilih jenjang, program, dan jalur di bawah untuk melihat rincian komponen serta simulasi estimasi biaya daftar ulang secara langsung.
+          </p>
+        </div>
+
+        <div id="cost-explorer" class="space-y-6">
+          <!-- Tab Pilihan 5 Unit -->
+          <div id="cost-unit-tabs" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+            <!-- Dirender otomatis oleh assets/js/main.js -->
           </div>
 
-          <!-- Tabel Transparansi Biaya -->
-          <div class="lg:col-span-7">
-            <div class="bg-surface rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-              <div class="p-5 sm:p-6 bg-emeraldPrimary text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <!-- Grid Utama: Tabel Komponen (Kiri) + Simulator & Persyaratan (Kanan) -->
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <!-- Kolom Kiri: Tabel Rincian Komponen -->
+            <div class="lg:col-span-7 bg-surface rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="p-5 bg-emeraldPrimary text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-lg font-extrabold">Ringkasan Biaya Pendaftaran TA 2027/2028</h3>
-                  <p class="text-xs text-emerald-100 mt-0.5">Estimasi biaya formulir &amp; informasi jalur keringanan</p>
+                  <h3 id="cost-unit-heading" class="text-base sm:text-lg font-extrabold">Rincian Pembiayaan</h3>
+                  <p id="cost-unit-quota" class="text-xs text-emerald-100 mt-0.5"></p>
                 </div>
-                <span class="inline-block px-3 py-1 rounded-lg bg-white/15 text-xs font-bold text-amber-200 self-start sm:self-auto">
-                  Transparan
+                <span class="inline-block px-3 py-1 rounded-lg bg-amberAccent text-white text-xs font-extrabold self-start sm:self-auto shrink-0">
+                  Formulir GRATIS
                 </span>
               </div>
 
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                  <thead class="bg-slate-100 text-slate-700 font-bold text-xs uppercase">
+              <div class="overflow-x-auto bg-white">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-slate-100 text-slate-700 font-bold text-[11px] sm:text-xs uppercase border-b border-slate-200">
                     <tr>
-                      <th class="px-5 py-3.5">Jenjang</th>
-                      <th class="px-5 py-3.5">Biaya Formulir</th>
-                      <th class="px-5 py-3.5">Program Keringanan</th>
+                      <th class="px-4 py-3 w-10">No</th>
+                      <th class="px-4 py-3">Komponen Biaya</th>
+                      <th class="px-4 py-3 text-right">Putra</th>
+                      <th class="px-4 py-3 text-right">Putri</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-200 bg-white">
-                    <tr>
-                      <td class="px-5 py-3.5 font-bold text-slate-900">PAUD IT 1 &amp; 2</td>
-                      <td class="px-5 py-3.5 text-slate-700">Rp 150.000</td>
-                      <td class="px-5 py-3.5 text-xs text-emeraldPrimary font-semibold">Diskon Indent &amp; Saudara Kandung</td>
-                    </tr>
-                    <tr>
-                      <td class="px-5 py-3.5 font-bold text-slate-900">SD IT</td>
-                      <td class="px-5 py-3.5 text-slate-700">Rp 200.000</td>
-                      <td class="px-5 py-3.5 text-xs text-emeraldPrimary font-semibold">Diskon Alumni PAUD IT &amp; Indent</td>
-                    </tr>
-                    <tr>
-                      <td class="px-5 py-3.5 font-bold text-slate-900">SMP IT</td>
-                      <td class="px-5 py-3.5 text-slate-700">Rp 250.000</td>
-                      <td class="px-5 py-3.5 text-xs text-emeraldPrimary font-semibold">Beasiswa Tahfizh &amp; Prestasi</td>
-                    </tr>
-                    <tr>
-                      <td class="px-5 py-3.5 font-bold text-slate-900">SMA IT</td>
-                      <td class="px-5 py-3.5 text-slate-700">Rp 250.000</td>
-                      <td class="px-5 py-3.5 text-xs text-emeraldPrimary font-semibold">Beasiswa Tahfizh &amp; Prestasi</td>
-                    </tr>
+                  <tbody id="cost-table-body" class="divide-y divide-slate-200">
+                    <!-- Dirender otomatis oleh assets/js/main.js -->
                   </tbody>
                 </table>
               </div>
 
-              <div class="p-4 sm:p-5 bg-amber-50/70 border-t border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p class="text-xs text-slate-700">
-                  <strong>Catatan:</strong> Rincian lengkap SPP &amp; Uang Pangkal tiap unit dapat diminta langsung melalui Admin WhatsApp jenjang masing-masing.
-                </p>
-                <button type="button" onclick="openWaModal()" class="shrink-0 px-4 py-2 rounded-lg bg-amberAccent hover:bg-amberHover text-white text-xs font-bold transition">
-                  Minta Rincian PDF
-                </button>
+              <div class="p-4 bg-amber-50/70 border-t border-amber-200/80 text-xs text-slate-700 leading-relaxed">
+                <strong>Catatan Penting:</strong> Seluruh potongan jalur bersifat <strong>tidak akumulatif</strong> (calon murid hanya dapat memilih salah satu jalur potongan). Komponen opsional (Kasur/Lemari Boarding) belum termasuk dalam total di atas.
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Panel Simulasi Jalur + Ringkasan Estimasi + Syarat Berkas -->
+            <div class="lg:col-span-5 space-y-5">
+              <!-- Card Simulator -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emeraldPrimary"></i>
+                    <span>Simulasi Estimasi Biaya</span>
+                  </h4>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase">Interaktif</span>
+                </div>
+
+                <!-- Toggle Program Full Day / Boarding (Khusus SMP IT & SMA IT) -->
+                <div id="cost-program-toggle" class="hidden flex gap-2">
+                  <!-- Dirender otomatis oleh assets/js/main.js -->
+                </div>
+
+                <!-- Toggle Jenis Kelamin -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Jenis Kelamin Calon Murid</label>
+                  <div class="flex gap-2">
+                    <button type="button" data-cost-gender="putra" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emeraldPrimary text-white">Putra</button>
+                    <button type="button" data-cost-gender="putri" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Putri</button>
+                  </div>
+                </div>
+
+                <!-- Dropdown Jalur Pendaftaran -->
+                <div>
+                  <label for="cost-jalur-select" class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Jalur Pendaftaran / Keringanan</label>
+                  <select id="cost-jalur-select" class="form-input text-xs sm:text-sm py-2.5">
+                    <!-- Dirender otomatis oleh assets/js/main.js -->
+                  </select>
+                </div>
+
+                <!-- Info Detail Jalur -->
+                <div id="cost-jalur-info" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <!-- Dirender otomatis oleh assets/js/main.js -->
+                </div>
+
+                <!-- Hasil Estimasi -->
+                <div id="cost-summary-box" class="p-4 rounded-xl bg-emerald-50 border-2 border-emeraldPrimary/30">
+                  <!-- Dirender otomatis oleh assets/js/main.js -->
+                </div>
+
+                <a id="cost-cta-daftar" href="daftar.html" class="w-full py-3.5 px-5 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                  <span>Daftar Sekarang dengan Pilihan Ini</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+              </div>
+
+              <!-- Card Persyaratan Berkas Unit -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="folder-check" class="w-4 h-4 text-emeraldPrimary"></i>
+                  <span>Persyaratan Berkas Unit Ini</span>
+                </h4>
+                <ul id="cost-requirements-list" class="space-y-2">
+                  <!-- Dirender otomatis oleh assets/js/main.js -->
+                </ul>
+                <div id="cost-map-info" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700">
+                  <!-- Dirender otomatis oleh assets/js/main.js -->
+                </div>
               </div>
             </div>
           </div>
@@ -579,32 +652,31 @@
           Kalender Seleksi
         </span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Jadwal Penting SPMB</h2>
-        <p class="text-sm text-slate-600 mt-2">Catat tanggal-tanggal penting agar tidak terlewat kuota gelombang pertama.</p>
-
+        <p class="text-sm text-slate-600 mt-2">Catat tanggal penting periode potongan alumni &amp; pendaftaran gelombang agar tidak kehabisan kuota.</p>
         <ol class="relative border-l-2 border-emerald-200 ml-3 mt-8 space-y-7">
           <li class="ml-6">
-            <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emeraldPrimary rounded-full ring-4 ring-emerald-100"></span>
-            <span class="text-xs font-bold text-amberAccent uppercase">Nov 2026 – Feb 2027</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">Pendaftaran Gelombang 1 &amp; Indent</h3>
-            <p class="text-sm text-slate-600 mt-1">Prioritas kuota dan potongan biaya pengembangan pendidikan.</p>
-          </li>
-          <li class="ml-6">
-            <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emeraldPrimary rounded-full ring-4 ring-emerald-100"></span>
-            <span class="text-xs font-bold text-amberAccent uppercase">Maret – Mei 2027</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">Pendaftaran Gelombang 2</h3>
-            <p class="text-sm text-slate-600 mt-1">Dibuka selama kuota kelas per jenjang masih tersedia.</p>
-          </li>
-          <li class="ml-6">
             <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-amberAccent rounded-full ring-4 ring-amber-100"></span>
-            <span class="text-xs font-bold text-amberAccent uppercase">Berkala Setiap Bulan</span>
-            <h3 class="text-base font-bold text-slate-900 mt-0.5">Observasi &amp; Wawancara Orang Tua</h3>
-            <p class="text-sm text-slate-600 mt-1">Jadwal observasi ananda akan diinformasikan melalui WhatsApp &amp; halaman Cek Status.</p>
+            <span class="text-xs font-bold text-amberAccent uppercase">2 – 31 Januari 2027</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Periode Khusus Promo Alumni &amp; Saudara Kandung</h3>
+            <p class="text-sm text-slate-600 mt-1">Potongan 50% biaya daftar ulang bagi Alumni PAUD IT → SDIT (kuota 5, s.d. 30 Jan 2027), Alumni SDIT → SMPIT (s.d. 31 Jan 2027), dan Alumni SMPIT → SMAIT (kuota 10, s.d. 30 Jan 2027).</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emeraldPrimary rounded-full ring-4 ring-emerald-100"></span>
+            <span class="text-xs font-bold text-emeraldPrimary uppercase">Nov 2026 – Feb 2027</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Pendaftaran Gelombang 1</h3>
+            <p class="text-sm text-slate-600 mt-1">Pendaftaran online GRATIS untuk semua unit dan jalur (Reguler, Prestasi, Saudara Kandung, Afirmasi/Beasiswa).</p>
+          </li>
+          <li class="ml-6">
+            <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-emeraldPrimary rounded-full ring-4 ring-emerald-100"></span>
+            <span class="text-xs font-bold text-emeraldPrimary uppercase">Maret – Mei 2027</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Pendaftaran Gelombang 2 &amp; Observasi Berkala</h3>
+            <p class="text-sm text-slate-600 mt-1">Dibuka selama kuota per jenjang masih tersedia. Jadwal observasi diinformasikan melalui WhatsApp &amp; menu Cek Status.</p>
           </li>
           <li class="ml-6">
             <span class="absolute -left-2.5 flex items-center justify-center w-5 h-5 bg-slate-400 rounded-full ring-4 ring-slate-100"></span>
             <span class="text-xs font-bold text-slate-500 uppercase">Juli 2027</span>
             <h3 class="text-base font-bold text-slate-900 mt-0.5">Awal Tahun Ajaran Baru 2027/2028</h3>
-            <p class="text-sm text-slate-600 mt-1">Masa Pengenalan Lingkungan Sekolah (MPLS) untuk seluruh murid baru.</p>
+            <p class="text-sm text-slate-600 mt-1">Masa Pengenalan Lingkungan Sekolah (MPLS) untuk seluruh murid baru SIT Al-Kautsar Mukomuko.</p>
           </li>
         </ol>
       </div>
@@ -615,50 +687,56 @@
           Tanya Jawab
         </span>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pertanyaan yang Sering Diajukan</h2>
-        <p class="text-sm text-slate-600 mt-2">Temukan jawaban cepat seputar pendaftaran SPMB SIT Al-Kautsar Mukomuko.</p>
-
+        <p class="text-sm text-slate-600 mt-2">Temukan jawaban cepat seputar pendaftaran gratis, program boarding, dan potongan biaya.</p>
         <div class="mt-6 space-y-3" id="faq-accordion">
           <!-- FAQ 1 -->
           <div class="faq-item bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition">
-              <span>Apakah orang tua harus membuat akun atau password untuk mendaftar?</span>
+              <span>Apakah benar pendaftaran SPMB SIT Al-Kautsar Mukomuko GRATIS?</span>
               <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-emeraldPrimary shrink-0 transition-transform duration-200"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Tidak perlu. Orang tua bisa langsung mengisi formulir pendaftaran di halaman <strong>Daftar Sekarang</strong>. Setelah selesai, sistem otomatis memberikan <strong>Nomor Registrasi</strong> yang bisa digunakan untuk mengecek status kapan saja.
+              Benar. Biaya formulir pendaftaran untuk seluruh 5 unit (PAUD IT 1, PAUD IT 2, SDIT, SMPIT, dan SMAIT) adalah <strong>100% GRATIS (Rp 0)</strong>. Pembayaran biaya pendidikan baru dilakukan saat tahap daftar ulang setelah dinyatakan diterima.
             </div>
           </div>
-
           <!-- FAQ 2 -->
           <div class="faq-item bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition">
-              <span>Bagaimana jika berkas Kartu Keluarga atau bukti transfer belum siap saat mengisi formulir?</span>
+              <span>Apakah bisa menggabungkan dua potongan biaya sekaligus (misalnya Alumni + Saudara Kandung)?</span>
               <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-emeraldPrimary shrink-0 transition-transform duration-200"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Anda tetap bisa menyelesaikan pendaftaran dengan mencentang opsi <strong>"Berkas menyusul via WhatsApp"</strong> di langkah terakhir formulir. Setelah mendapat Nomor Registrasi, berkas dapat dikirim langsung ke Admin WhatsApp jenjang terkait.
+              Tidak. Seluruh program potongan biaya di SDIT, SMPIT, maupun SMAIT bersifat <strong>tidak akumulatif</strong>. Orang tua dapat memilih satu jalur potongan yang paling menguntungkan sesuai syarat yang terpenuhi.
             </div>
           </div>
-
           <!-- FAQ 3 -->
           <div class="faq-item bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition">
-              <span>Bagaimana cara mengetahui jadwal observasi dan hasil kelulusan?</span>
+              <span>Jenjang mana saja yang menyediakan program Boarding (Asrama) dan skema cicilan?</span>
               <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-emeraldPrimary shrink-0 transition-transform duration-200"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Buka halaman <strong>Cek Status</strong>, lalu masukkan Nomor Registrasi atau Nomor WhatsApp Orang Tua yang didaftarkan. Status verifikasi, jadwal observasi, hingga pengumuman kelulusan akan tampil secara real-time.
+              Program <strong>Full Day &amp; Boarding (Asrama)</strong> tersedia pada jenjang <strong>SMPIT</strong> dan <strong>SMAIT</strong>. Khusus jenjang <strong>SMAIT</strong>, beberapa komponen biaya (Buku Paket, Dana Pengembangan Sekolah, Pengembangan Yayasan, dan Seragam) dapat dicicil hingga <strong>6 bulan</strong>, serta tersedia bonus langsung Rp 100.000 jika membayar daftar ulang langsung lunas.
             </div>
           </div>
-
           <!-- FAQ 4 -->
           <div class="faq-item bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition">
-              <span>Apakah tersedia jalur prestasi atau keringanan biaya bagi saudara kandung?</span>
+              <span>Bagaimana jika berkas Kartu Keluarga atau piagam prestasi belum siap saat mengisi formulir?</span>
               <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-emeraldPrimary shrink-0 transition-transform duration-200"></i>
             </button>
             <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-              Ya, SIT Al-Kautsar Mukomuko menyediakan jalur <strong>Indent</strong> dan <strong>Prestasi</strong> (Akademik, Non-Akademik, dan Tahfizh) serta program keringanan bagi saudara kandung dan alumni unit di bawah Yayasan Al-Amanah Mukomuko.
+              Anda tetap bisa menyelesaikan pendaftaran dengan mencentang opsi <strong>"Berkas menyusul via WhatsApp"</strong> di langkah terakhir formulir. Setelah mendapat Nomor Registrasi, berkas dapat dikirim langsung ke Admin WhatsApp jenjang terkait atau dibawa saat observasi.
+            </div>
+          </div>
+          <!-- FAQ 5 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <button type="button" class="faq-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition">
+              <span>Bagaimana cara mengecek jadwal observasi dan hasil kelulusan tanpa login?</span>
+              <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-emeraldPrimary shrink-0 transition-transform duration-200"></i>
+            </button>
+            <div class="faq-content hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              Buka halaman <strong>Cek Status</strong>, lalu masukkan <strong>Nomor Registrasi</strong> atau <strong>Nomor WhatsApp Orang Tua</strong> yang didaftarkan. Status verifikasi, jadwal observasi, hingga pengumuman kelulusan akan tampil secara real-time.
             </div>
           </div>
         </div>
@@ -685,18 +763,16 @@
             Lembaga pendidikan Islam terpadu di Kabupaten Mukomuko yang menyelenggarakan jenjang PAUD IT 1, PAUD IT 2, SD IT, SMP IT, dan SMA IT.
           </p>
         </div>
-
         <!-- Tautan Cepat -->
         <div>
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Tautan Cepat</h4>
           <ul class="space-y-2.5 text-sm">
             <li><a href="index.html" class="hover:text-amber-400 transition">Beranda SPMB</a></li>
-            <li><a href="daftar.html" class="hover:text-amber-400 transition">Formulir Pendaftaran Online</a></li>
+            <li><a href="daftar.html" class="hover:text-amber-400 transition">Formulir Pendaftaran Gratis</a></li>
             <li><a href="cek-status.html" class="hover:text-amber-400 transition">Cek Status Pendaftaran</a></li>
-            <li><a href="#jenjang" class="hover:text-amber-400 transition">Pilihan Jenjang Pendidikan</a></li>
+            <li><a href="#rincian-biaya" class="hover:text-amber-400 transition">Rincian Biaya &amp; Persyaratan</a></li>
           </ul>
         </div>
-
         <!-- Kontak & Alamat -->
         <div>
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Alamat &amp; Kontak Resmi</h4>
@@ -716,7 +792,6 @@
           </ul>
         </div>
       </div>
-
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <p>&copy; 2026–2027 Yayasan AL-AMANAH MUKOMUKO — SIT AL-KAUTSAR MUKOMUKO. Hak Cipta Dilindungi.</p>
         <p>Portal SPMB Tahun Ajaran 2027/2028</p>
@@ -741,7 +816,6 @@
         <!-- Diisi otomatis oleh assets/js/main.js -->
       </div>
     </div>
-
     <!-- Floating Button -->
     <button
       type="button"
