@@ -370,6 +370,45 @@
           <!-- Pengingat Persyaratan Berkas Fisik & Warna Map -->
           <div id="res-requirements" class="p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
 
+          <!-- Rekening Resmi Pembayaran Daftar Ulang -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="landmark" class="w-5 h-5 text-emeraldPrimary shrink-0 mt-0.5"></i>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Rekening Resmi Pembayaran Daftar Ulang</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Biaya formulir pendaftaran <strong>GRATIS</strong>. Transfer hanya dilakukan saat tahap <strong>Daftar Ulang</strong> sesuai arahan panitia ke salah satu rekening resmi berikut:
+                </p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <!-- Bank BRI (Ganti nomor rekening 1231230001 dengan nomor resmi BRI) -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-extrabold uppercase">Bank BRI</span>
+                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230001</p>
+                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230001', this)" class="no-print shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <!-- Bank BSI (Ganti nomor rekening 1231230002 dengan nomor resmi BSI) -->
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emeraldPrimary text-[11px] font-extrabold uppercase">Bank BSI</span>
+                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230002</p>
+                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230002', this)" class="no-print shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <p class="text-xs text-slate-500 leading-relaxed">
             Gunakan Nomor Registrasi atau Nomor WhatsApp di atas untuk memantau status verifikasi berkas dan jadwal observasi pada halaman <strong>Cek Status</strong>.
           </p>
@@ -417,5 +456,27 @@
 
   <script src="assets/js/main.js"></script>
   <script src="assets/js/form.js"></script>
+  <script>
+    function salinRekening(nomor, btn) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(nomor);
+      } else {
+        const temp = document.createElement('input');
+        temp.value = nomor;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      const label = btn.querySelector('span');
+      const teksAsli = label.textContent;
+      label.textContent = 'Tersalin!';
+      btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+      setTimeout(() => {
+        label.textContent = teksAsli;
+        btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+      }, 1800);
+    }
+  </script>
 </body>
 </html>
