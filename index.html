@@ -638,6 +638,47 @@
               </div>
             </div>
           </div>
+
+          <!-- Rekening Resmi Pembayaran Daftar Ulang -->
+          <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emeraldPrimary flex items-center justify-center shrink-0">
+                  <i data-lucide="landmark" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Rekening Resmi Pembayaran Daftar Ulang</h4>
+                  <p class="text-xs text-slate-500">Formulir pendaftaran <strong>GRATIS</strong>. Pembayaran hanya melalui rekening resmi atas nama <strong>Sekolah Islam Terpadu Al-Kautsar</strong>.</p>
+                </div>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <!-- Bank BRI (Ganti 1231230001 dengan nomor rekening resmi BRI) -->
+              <div class="p-4 rounded-xl bg-surface border border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-extrabold">BANK BRI</span>
+                  <p class="text-lg font-extrabold text-slate-900 tracking-wide mt-1">1231230001</p>
+                  <p class="text-xs text-slate-600">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230001', this)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <!-- Bank BSI (Ganti 1231230002 dengan nomor rekening resmi BSI) -->
+              <div class="p-4 rounded-xl bg-surface border border-slate-200 flex items-center justify-between gap-3">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-100 text-emeraldPrimary text-xs font-extrabold">BANK BSI</span>
+                  <p class="text-lg font-extrabold text-slate-900 tracking-wide mt-1">1231230002</p>
+                  <p class="text-xs text-slate-600">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230002', this)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition flex items-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -829,5 +870,37 @@
 
   <!-- Scripts -->
   <script src="assets/js/main.js"></script>
+  <script>
+    function salinRekening(nomor, btn) {
+      const salinFallback = () => {
+        const temp = document.createElement('input');
+        temp.value = nomor;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(nomor).catch(salinFallback);
+      } else {
+        salinFallback();
+      }
+
+      const label = btn.querySelector('span');
+      if (!label) return;
+      const teksAsli = label.textContent;
+
+      label.textContent = 'Tersalin!';
+      btn.classList.remove('bg-white', 'hover:bg-slate-100', 'text-slate-700', 'border-slate-300');
+      btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+
+      setTimeout(() => {
+        label.textContent = teksAsli;
+        btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        btn.classList.add('bg-white', 'hover:bg-slate-100', 'text-slate-700', 'border-slate-300');
+      }, 1800);
+    }
+  </script>
 </body>
 </html>
