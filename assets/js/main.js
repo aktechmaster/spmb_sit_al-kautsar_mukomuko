@@ -843,3 +843,31 @@ function openWaModal() {
     modal.classList.remove("hidden");
   }
 }
+
+
+// ==================== SINKRONISASI KUOTA REAL-TIME DARI SPREADSHEET ====================
+const SPMB_QUOTA_API = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+
+async function syncLiveQuotas() {
+  try {
+    const res = await fetch(`${SPMB_QUOTA_API}?action=getQuotas`);
+    const data = await res.json();
+    if (!data.success || !data.quotas) return;
+
+    Object.entries(data.quotas).forEach(([unitName, info]) => {
+      const badge = document.getElementById(`quota-badge-${unitName}`);
+      if (badge) {
+        badge.textContent = info.sisa > 0
+          ? `Sisa Kuota: ${info.sisa} / ${info.awal} Siswa`
+          : 'Kuota Penuh';
+      }
+    });
+
+    // Simpan ke window agar bagian #cost-unit-quota ikut memakai data terbaru
+    window.LIVE_SPMB_QUOTAS = data.quotas;
+  } catch (e) {
+    // Tetap tampilkan angka kuota awal jika offline
+  }
+}
+
+document.addEventListener('DOMContentLoaded', syncLiveQuotas);
