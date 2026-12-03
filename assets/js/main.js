@@ -909,3 +909,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Tetap gunakan angka kuota bawaan HTML jika jaringan lambat/offline
   }
 });
+
+// ==================== SINKRONISASI KUOTA REAL-TIME (ANTI-CACHE) ====================
+document.addEventListener('DOMContentLoaded', async () => {
+  const badges = document.querySelectorAll('[data-kuota-badge]');
+  if (!badges.length) return;
+
+  // Ganti dengan URL /exec yang sama persis seperti di assets/js/form.js
+  const QUOTA_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+  if (QUOTA_WEB_APP_URL.includes('PASTE_URL')) {
+    console.warn('QUOTA_WEB_APP_URL di main.js belum diisi!');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${QUOTA_WEB_APP_URL}?action=getQuotas&t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    const data = await res.json();
+    if (!data.success || !data.quotas) return;
+
+    window.LIVE_SPMB_QUOTAS = data.quotas;
+
+    badges.forEach((badge) => {
+      const unit = badge.getAttribute('data-kuota-badge');
+      const info = data.quotas[unit];
+      if (!info || typeof info.sisa !== 'number') return;
+
+      if (info.sisa <= 0) {
+        badge.textContent = 'Kuota Penuh';
+        badge.className = 'px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold';
+
+        const btn = document.querySelector(`[data-kuota-btn="${unit}"]`);
+        if (btn) {
+          btn.removeAttribute('href');
+          btn.className = 'mt-6 w-full py-3.5 px-5 rounded-xl bg-slate-300 text-slate-600 font-bold text-sm cursor-not-allowed flex items-center justify-center gap-2';
+          btn.innerHTML = '<span>Kuota Terpenuhi</span>';
+        }
+      } else if (info.terverifikasi > 0) {
+        badge.textContent = `Sisa Kuota: ${info.sisa} Siswa`;
+      } else {
+        badge.textContent = `Kuota ${info.sisa} Siswa`;
+      }
+    });
+  } catch (err) {
+    console.error('Gagal memuat kuota live:', err);
+  }
+});
