@@ -911,19 +911,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ==================== SINKRONISASI KUOTA REAL-TIME (ANTI-CACHE) ====================
-document.addEventListener('DOMContentLoaded', async () => {
+const SPMB_QUOTA_API = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
+
+async function syncLiveQuotas() {
   const badges = document.querySelectorAll('[data-kuota-badge]');
   if (!badges.length) return;
 
-  // Ganti dengan URL /exec yang sama persis seperti di assets/js/form.js
-  const QUOTA_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
-  if (QUOTA_WEB_APP_URL.includes('PASTE_URL')) {
-    console.warn('QUOTA_WEB_APP_URL di main.js belum diisi!');
-    return;
-  }
-
   try {
-    const res = await fetch(`${QUOTA_WEB_APP_URL}?action=getQuotas&t=${Date.now()}`, {
+    const res = await fetch(`${SPMB_QUOTA_API}?action=getQuotas&t=${Date.now()}`, {
       cache: 'no-store'
     });
     const data = await res.json();
@@ -955,4 +950,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (err) {
     console.error('Gagal memuat kuota live:', err);
   }
-});
+}
+
+document.addEventListener('DOMContentLoaded', syncLiveQuotas);
