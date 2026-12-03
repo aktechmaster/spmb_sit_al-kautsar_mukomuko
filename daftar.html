@@ -109,7 +109,7 @@
           </span>
           <h2 class="text-lg font-extrabold text-slate-900">Masukkan Nomor WhatsApp Orang Tua / Wali</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Jika Anda sudah pernah mengisi formulir dan ingin <strong>melanjutkan upload bukti transfer di Langkah 4</strong>, sistem akan langsung mengarahkan Anda. Jika belum, pendaftaran dimulai dari Langkah 1.
+            Jika Anda sudah pernah mengisi formulir pendaftaran sebelumnya, sistem akan menampilkan riwayat pendaftaran Anda. Jika belum, pendaftaran dimulai dari Langkah 1.
           </p>
         </div>
       </div>
@@ -286,7 +286,7 @@
         <!-- STEP 3: DATA ORANG TUA / WALI & DOMISILI -->
         <div class="form-step hidden" data-step="3">
           <h2 class="text-lg font-extrabold text-slate-900 mb-1">3. Data Orang Tua / Wali &amp; Domisili</h2>
-          <p class="text-xs text-slate-500 mb-6">Nomor WhatsApp aktif digunakan untuk melacak pendaftaran, melanjutkan unggah bukti transfer, dan info observasi.</p>
+          <p class="text-xs text-slate-500 mb-6">Nomor WhatsApp aktif digunakan untuk melacak status pendaftaran dan informasi jadwal observasi.</p>
           <div class="space-y-5">
             <div class="grid sm:grid-cols-2 gap-5">
               <div>
@@ -316,7 +316,7 @@
           </div>
         </div>
 
-        <!-- STEP 4: BOOKING SEAT (MIN. RP 1.000.000) & UNGGAH BERKAS -->
+        <!-- STEP 4: BERKAS ADMINISTRASI (& BOOKING SEAT KHUSUS ALUMNI POTONGAN 50%) -->
         <div class="form-step hidden" data-step="4">
           <!-- Banner Ringkasan Data saat Mode Lanjutkan Step 4 -->
           <div id="resume-banner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary/40 space-y-2">
@@ -329,17 +329,17 @@
             <div id="resume-catatan-box" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold"></div>
           </div>
 
-          <h2 class="text-lg font-extrabold text-slate-900 mb-1">4. Bukti Transfer Booking Seat &amp; Berkas</h2>
-          <p class="text-xs text-slate-500 mb-4">
-            Biaya formulir pendaftaran <strong>GRATIS (Rp 0)</strong>. Untuk mengunci kuota kursi sebagai <strong>Calon Siswa</strong>, lakukan transfer <strong>Booking Seat minimal Rp 1.000.000</strong> (otomatis menjadi pengurang total daftar ulang).
+          <h2 id="step4-title" class="text-lg font-extrabold text-slate-900 mb-1">4. Kelengkapan Berkas Pendaftaran</h2>
+          <p id="step4-subtitle" class="text-xs text-slate-500 mb-5">
+            Biaya formulir pendaftaran <strong>GRATIS (Rp 0)</strong>. Anda dapat mengunggah berkas pendukung sekarang atau mencentang opsi menyusul untuk langsung mengirim formulir.
           </p>
 
-          <!-- Kotak Rekening Resmi BRI & BSI -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3 mb-5">
+          <!-- Kotak Rekening Resmi BRI & BSI (KHUSUS JALUR ALUMNI POTONGAN 50%) -->
+          <div id="booking-rekening-box" class="hidden p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3 mb-5">
             <div class="flex items-start gap-2.5">
               <i data-lucide="landmark" class="w-5 h-5 text-emeraldPrimary shrink-0 mt-0.5"></i>
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Rekening Resmi Transfer Booking Seat (Min. Rp 1.000.000)</h3>
+                <h3 class="text-sm font-extrabold text-slate-900">Rekening Resmi Transfer Booking Seat Alumni 50% (Min. Rp 1.000.000)</h3>
                 <p class="text-xs text-slate-600 mt-0.5">
                   Jika belum melakukan transfer sekarang, Anda tetap dapat menekan <strong>Simpan Sementara</strong> di bawah lalu mengunggah bukti transfer kapan saja menggunakan Nomor WhatsApp Anda.
                 </p>
@@ -374,14 +374,14 @@
           <!-- Pengingat Persyaratan Unit (Dinamis dari form.js) -->
           <div id="step4-requirements-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 mb-5"></div>
 
-          <!-- Upload Bukti Transfer (Wajib untuk Mengunci Kursi) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border-2 border-amberAccent/40 space-y-4 mb-5">
+          <!-- Upload Bukti Transfer (KHUSUS JALUR ALUMNI POTONGAN 50%) -->
+          <div id="booking-upload-box" class="hidden p-4 sm:p-5 rounded-2xl bg-amber-50/70 border-2 border-amberAccent/40 space-y-4 mb-5">
             <div>
               <label for="file_bukti_tf" class="form-label text-slate-900">
                 Foto / Screenshot Bukti Transfer Booking Seat (Min. Rp 1.000.000) <span class="text-amberAccent font-extrabold">*</span>
               </label>
               <input type="file" id="file_bukti_tf" accept=".jpg,.jpeg,.png,.pdf" class="file-input bg-white" />
-              <p class="text-[11px] text-slate-600 mt-1">Format JPG, PNG, atau PDF (Maks. 2 MB). Kuota kursi akan dikunci setelah Admin memverifikasi bukti transfer ini.</p>
+              <p class="text-[11px] text-slate-600 mt-1">Format JPG, PNG, atau PDF (Maks. 2 MB). Kuota promo Alumni 50% akan dikunci setelah Admin memverifikasi bukti transfer ini.</p>
             </div>
             <div>
               <label for="nominal_transfer" class="form-label">Nominal yang Ditransfer</label>
@@ -394,7 +394,7 @@
             <input type="checkbox" id="berkas_menyusul" name="berkas_menyusul" class="mt-1 w-4 h-4 accent-emeraldPrimary rounded" />
             <div class="text-sm">
               <span class="font-bold text-slate-900 block">Kartu Keluarga / Berkas Jalur Menyusul</span>
-              <span class="text-xs text-slate-600">Centang jika foto KK atau piagam/SKL belum siap sekarang (dapat diunggah menyusul atau dikirim ke Admin).</span>
+              <span class="text-xs text-slate-600">Centang jika foto KK atau piagam/SKL belum siap sekarang (dapat diserahkan saat observasi atau dikirim ke Admin).</span>
             </div>
           </label>
 
@@ -412,7 +412,7 @@
           </div>
 
           <div class="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>Pernyataan:</strong> Saya menyatakan seluruh data dan bukti pembayaran yang dikirimkan adalah benar dan sah.
+            <strong>Pernyataan:</strong> Saya menyatakan seluruh data yang dikirimkan adalah benar dan sah.
           </div>
         </div>
 
@@ -428,15 +428,15 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
 
-          <!-- Tombol Aksi Step 4: Simpan Sementara & Kirim Bukti TF -->
+          <!-- Tombol Aksi Step 4 -->
           <div id="step4-action-group" class="hidden w-full sm:w-auto sm:ml-auto flex flex-col sm:flex-row gap-3">
-            <button type="button" id="btn-save-draft" class="px-5 py-3.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
+            <button type="button" id="btn-save-draft" class="hidden px-5 py-3.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
               <i data-lucide="bookmark" class="w-4 h-4"></i>
               <span>Simpan Sementara (Bayar Nanti)</span>
             </button>
             <button type="submit" id="btn-submit" class="px-6 py-3.5 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
               <i data-lucide="send" class="w-4 h-4"></i>
-              <span id="btn-submit-text">Kirim Pendaftaran &amp; Bukti TF</span>
+              <span id="btn-submit-text">Kirim Formulir Pendaftaran</span>
             </button>
           </div>
         </div>
@@ -469,8 +469,8 @@
           <div id="res-status-banner" class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
             <i data-lucide="check-circle-2" class="w-6 h-6 text-emeraldPrimary shrink-0 mt-0.5"></i>
             <div class="text-sm">
-              <strong id="res-headline" class="block">Alhamdulillah, Data Pendaftaran Berhasil Tersimpan!</strong>
-              <span id="res-subheadline" class="text-xs text-emerald-800">Simpan ID Pendaftaran ini untuk melanjutkan unggah bukti transfer atau mengecek status verifikasi.</span>
+              <strong id="res-headline" class="block">Alhamdulillah, Pendaftaran Berhasil!</strong>
+              <span id="res-subheadline" class="text-xs text-emerald-800">Simpan ID Pendaftaran ini untuk mengecek status pendaftaran sewaktu-waktu.</span>
             </div>
           </div>
 
@@ -505,13 +505,13 @@
             </div>
             <div>
               <span class="text-xs text-slate-500 block">Status Saat Ini</span>
-              <span id="res-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amberAccent text-xs font-bold">-</span>
+              <span id="res-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emeraldPrimary text-xs font-bold">-</span>
             </div>
           </div>
 
-          <!-- Tautan Pintasan Lanjut Step 4 -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 no-print">
-            <p class="text-xs font-extrabold text-slate-800">Tautan Pintasan Langkah 4 (Upload Bukti Transfer):</p>
+          <!-- Tautan Pintasan Lanjut Step 4 (KHUSUS ALUMNI POTONGAN 50%) -->
+          <div id="res-resume-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 no-print">
+            <p class="text-xs font-extrabold text-slate-800">Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="res-resume-link" readonly class="form-input text-xs bg-white py-2 flex-1" />
               <button type="button" onclick="salinTautanResume(this)" class="px-4 py-2 rounded-xl bg-emeraldPrimary text-white text-xs font-bold hover:bg-emeraldDark transition shrink-0">
@@ -533,7 +533,7 @@
         </button>
         <a id="btn-wa-confirm" href="#" target="_blank" rel="noopener noreferrer" class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span id="btn-wa-confirm-text">Kirim Link / Konfirmasi WhatsApp</span>
+          <span id="btn-wa-confirm-text">Konfirmasi ke Admin WhatsApp</span>
         </a>
       </div>
       <div class="text-center no-print">
