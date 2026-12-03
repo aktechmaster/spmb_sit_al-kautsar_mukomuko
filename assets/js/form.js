@@ -114,6 +114,58 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ==========================================================================
    BAGIAN 1: LOGIKA HALAMAN PENDAFTARAN (daftar.html)
    ========================================================================== */
+const UNIT_DISPLAY_NAMES = {
+  'PAUD IT 1': 'PAUD IT 1 Al-Kautsar',
+  'PAUD IT 2': 'PAUD IT 2 Al-Kautsar',
+  'SD IT': 'SDIT Al-Kautsar',
+  'SMP IT': 'SMPIT Al-Kautsar',
+  'SMA IT': 'SMAIT Al-Kautsar'
+};
+
+function lockSelectedJenjang(jenjangValue) {
+  const cfg = UNIT_DATA[jenjangValue];
+  if (!cfg) return;
+
+  const displayName = UNIT_DISPLAY_NAMES[jenjangValue] || jenjangValue;
+
+  // Sembunyikan dropdown jenjang dan tampilkan kartu jenjang terkunci
+  document.getElementById('jenjang-select-wrapper')?.classList.add('hidden');
+  const lockedCard = document.getElementById('locked-jenjang-card');
+  if (lockedCard) {
+    lockedCard.classList.remove('hidden');
+    document.getElementById('locked-jenjang-label').textContent = displayName;
+    document.getElementById('locked-jenjang-kuota').textContent = `Kuota Tersedia: ${cfg.kuota} Siswa • Formulir GRATIS`;
+  }
+
+  // Sesuaikan judul utama & judul Step 1 agar spesifik ke jenjang tersebut
+  const mainHeading = document.querySelector('#form-header h1');
+  if (mainHeading) mainHeading.textContent = `Pendaftaran ${displayName} TA 2027/2028`;
+
+  const step1Title = document.getElementById('step1-title');
+  const step1Sub = document.getElementById('step1-subtitle');
+  if (step1Title) {
+    step1Title.textContent = cfg.hasProgram
+      ? '1. Pilihan Program & Jalur Pendaftaran'
+      : '1. Pilihan Gelombang & Jalur Pendaftaran';
+  }
+  if (step1Sub) {
+    step1Sub.textContent = `Lengkapi pilihan ${cfg.hasProgram ? 'program (Full Day / Boarding), gelombang, dan ' : 'gelombang dan '}jalur pendaftaran untuk ${displayName}.`;
+  }
+}
+
+function unlockJenjangSelect() {
+  document.getElementById('locked-jenjang-card')?.classList.add('hidden');
+  document.getElementById('jenjang-select-wrapper')?.classList.remove('hidden');
+
+  const mainHeading = document.querySelector('#form-header h1');
+  if (mainHeading) mainHeading.textContent = 'Pendaftaran Murid Baru TA 2027/2028';
+
+  const step1Title = document.getElementById('step1-title');
+  const step1Sub = document.getElementById('step1-subtitle');
+  if (step1Title) step1Title.textContent = '1. Pilihan Jenjang, Program & Jalur';
+  if (step1Sub) step1Sub.textContent = 'Pilih jenjang pendidikan untuk memunculkan pilihan program dan jalur potongan yang sesuai.';
+}
+
 function initRegistrationPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const regParam = urlParams.get('reg');
@@ -130,7 +182,7 @@ function initRegistrationPage() {
   }
 
   // Jika dibuka dari tombol "Daftar Jenjang Ini" di index.html (?jenjang=...)
-  if (jenjangParam) {
+  if (jenjangParam && UNIT_DATA[jenjangParam]) {
     const waCard = document.getElementById('wa-lookup-card');
     const regContainer = document.getElementById('registration-container');
     if (waCard) waCard.classList.add('hidden');
@@ -139,6 +191,7 @@ function initRegistrationPage() {
     const jenjangSelect = document.getElementById('jenjang');
     jenjangSelect.value = jenjangParam;
     handleJenjangChange();
+    lockSelectedJenjang(jenjangParam);
 
     if (programParam && document.getElementById('program')) {
       document.getElementById('program').value = programParam;
@@ -173,10 +226,12 @@ function bindRegistrationListeners() {
       }
       document.getElementById('wa-lookup-card')?.classList.add('hidden');
       document.getElementById('registration-container')?.classList.remove('hidden');
+      unlockJenjangSelect();
       goToStep(1);
     });
   }
 
+  document.getElementById('btn-change-jenjang')?.addEventListener('click', unlockJenjangSelect);
   document.getElementById('jenjang')?.addEventListener('change', handleJenjangChange);
   document.getElementById('program')?.addEventListener('change', updateJalurInfo);
   document.getElementById('jalur')?.addEventListener('change', updateJalurInfo);
