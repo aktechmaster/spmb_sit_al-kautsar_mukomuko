@@ -846,7 +846,7 @@ function openWaModal() {
 
 
 // ==================== SINKRONISASI KUOTA REAL-TIME DARI SPREADSHEET ====================
-const SPMB_QUOTA_API = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+const SPMB_QUOTA_API = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
 
 async function syncLiveQuotas() {
   try {
