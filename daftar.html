@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Formulir Pendaftaran SPMB 2027/2028 | SIT AL-KAUTSAR MUKOMUKO</title>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -26,7 +24,6 @@
       }
     }
   </script>
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -95,8 +92,53 @@
       </p>
     </div>
 
+    <!-- ==================== PANEL VERIFIKASI / LACAK NOMOR WA (STEP 0) ==================== -->
+    <div id="wa-lookup-card" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 mb-6 no-print">
+      <div class="flex items-start gap-3.5 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emeraldPrimary flex items-center justify-center shrink-0">
+          <i data-lucide="smartphone" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emeraldPrimary text-[11px] font-bold uppercase tracking-wider mb-1">
+            Langkah Awal • Lacak Otomatis
+          </span>
+          <h2 class="text-lg font-extrabold text-slate-900">Masukkan Nomor WhatsApp Orang Tua / Wali</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Jika Anda sudah pernah mengisi formulir dan ingin <strong>melanjutkan upload bukti transfer di Langkah 4</strong>, sistem akan langsung mengarahkan Anda. Jika belum, pendaftaran dimulai dari Langkah 1.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          type="tel"
+          id="lookup_wa_input"
+          placeholder="Contoh: 08228122xxxx"
+          class="form-input flex-1 text-base font-semibold"
+        />
+        <button
+          type="button"
+          id="btn-check-wa"
+          class="px-6 py-3.5 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 shrink-0"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span>Cek &amp; Lanjutkan</span>
+        </button>
+      </div>
+
+      <!-- Hasil Pencarian WA (Jika Ditemukan Pendaftaran Sebelumnya) -->
+      <div id="wa-lookup-results" class="hidden mt-5 pt-5 border-t border-slate-200 space-y-3"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span>Belum pernah mendaftar sama sekali?</span>
+        <button type="button" id="btn-skip-lookup" class="font-bold text-emeraldPrimary hover:underline">
+          Langsung Isi Formulir Baru (Langkah 1) →
+        </button>
+      </div>
+    </div>
+
     <!-- ==================== FORM CONTAINER ==================== -->
-    <div id="registration-container" class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden no-print">
+    <div id="registration-container" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden no-print">
       <!-- Progress Bar -->
       <div class="bg-slate-50 border-b border-slate-200 px-6 py-5">
         <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
@@ -124,11 +166,11 @@
               <label for="jenjang" class="form-label">Jenjang yang Dituju <span class="text-red-500">*</span></label>
               <select id="jenjang" name="jenjang" required class="form-input">
                 <option value="">-- Pilih Jenjang Pendidikan --</option>
-                <option value="PAUD IT 1">PAUD IT 1 Al-Kautsar</option>
-                <option value="PAUD IT 2">PAUD IT 2 Al-Kautsar</option>
-                <option value="SD IT">SDIT Al-Kautsar</option>
-                <option value="SMP IT">SMPIT Al-Kautsar (Full Day / Boarding)</option>
-                <option value="SMA IT">SMAIT Al-Kautsar (Full Day / Boarding)</option>
+                <option value="PAUD IT 1">PAUD IT 1 Al-Kautsar (Kuota 70)</option>
+                <option value="PAUD IT 2">PAUD IT 2 Al-Kautsar (Kuota 50)</option>
+                <option value="SD IT">SDIT Al-Kautsar (Kuota 120)</option>
+                <option value="SMP IT">SMPIT Al-Kautsar — Full Day / Boarding (Kuota 96)</option>
+                <option value="SMA IT">SMAIT Al-Kautsar — Full Day / Boarding (Kuota 50)</option>
               </select>
             </div>
 
@@ -219,7 +261,7 @@
         <!-- STEP 3: DATA ORANG TUA / WALI & DOMISILI -->
         <div class="form-step hidden" data-step="3">
           <h2 class="text-lg font-extrabold text-slate-900 mb-1">3. Data Orang Tua / Wali &amp; Domisili</h2>
-          <p class="text-xs text-slate-500 mb-6">Nomor WhatsApp aktif digunakan untuk informasi jadwal observasi dan cek status.</p>
+          <p class="text-xs text-slate-500 mb-6">Nomor WhatsApp aktif digunakan untuk melacak pendaftaran, melanjutkan unggah bukti transfer, dan info observasi.</p>
           <div class="space-y-5">
             <div class="grid sm:grid-cols-2 gap-5">
               <div>
@@ -249,20 +291,85 @@
           </div>
         </div>
 
-        <!-- STEP 4: UNGGAH BERKAS (OPSIONAL / FLEKSIBEL) -->
+        <!-- STEP 4: BOOKING SEAT (MIN. RP 1.000.000) & UNGGAH BERKAS -->
         <div class="form-step hidden" data-step="4">
-          <h2 class="text-lg font-extrabold text-slate-900 mb-1">4. Unggah Berkas Pendaftaran</h2>
-          <p class="text-xs text-slate-500 mb-4">Pendaftaran <strong>GRATIS</strong> (tidak perlu bukti transfer formulir). Format file: JPG, PNG, atau PDF (Maks. 2 MB per file).</p>
+          <!-- Banner Ringkasan Data saat Mode Lanjutkan Step 4 -->
+          <div id="resume-banner" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary/40 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold" id="resume-badge-reg">ID: -</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amberAccent text-xs font-bold" id="resume-badge-status">-</span>
+            </div>
+            <p class="text-sm font-extrabold text-slate-900" id="resume-nama">-</p>
+            <p class="text-xs text-slate-600" id="resume-detail">-</p>
+            <div id="resume-catatan-box" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold"></div>
+          </div>
+
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">4. Bukti Transfer Booking Seat &amp; Berkas</h2>
+          <p class="text-xs text-slate-500 mb-4">
+            Biaya formulir pendaftaran <strong>GRATIS (Rp 0)</strong>. Untuk mengunci kuota kursi sebagai <strong>Calon Siswa</strong>, lakukan transfer <strong>Booking Seat minimal Rp 1.000.000</strong> (otomatis menjadi pengurang total daftar ulang).
+          </p>
+
+          <!-- Kotak Rekening Resmi BRI & BSI -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3 mb-5">
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="landmark" class="w-5 h-5 text-emeraldPrimary shrink-0 mt-0.5"></i>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Rekening Resmi Transfer Booking Seat (Min. Rp 1.000.000)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Jika belum melakukan transfer sekarang, Anda tetap dapat menekan <strong>Simpan Sementara</strong> di bawah lalu mengunggah bukti transfer kapan saja menggunakan Nomor WhatsApp Anda.
+                </p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-extrabold">BANK BRI</span>
+                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230001</p>
+                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230001', this)" class="shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emeraldPrimary text-[11px] font-extrabold">BANK BSI</span>
+                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230002</p>
+                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
+                </div>
+                <button type="button" onclick="salinRekening('1231230002', this)" class="shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin</span>
+                </button>
+              </div>
+            </div>
+          </div>
 
           <!-- Pengingat Persyaratan Unit (Dinamis dari form.js) -->
           <div id="step4-requirements-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 mb-5"></div>
 
-          <!-- Opsi Menyusul -->
-          <label class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 cursor-pointer mb-6">
+          <!-- Upload Bukti Transfer (Wajib untuk Mengunci Kursi) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border-2 border-amberAccent/40 space-y-4 mb-5">
+            <div>
+              <label for="file_bukti_tf" class="form-label text-slate-900">
+                Foto / Screenshot Bukti Transfer Booking Seat (Min. Rp 1.000.000) <span class="text-amberAccent font-extrabold">*</span>
+              </label>
+              <input type="file" id="file_bukti_tf" accept=".jpg,.jpeg,.png,.pdf" class="file-input bg-white" />
+              <p class="text-[11px] text-slate-600 mt-1">Format JPG, PNG, atau PDF (Maks. 2 MB). Kuota kursi akan dikunci setelah Admin memverifikasi bukti transfer ini.</p>
+            </div>
+            <div>
+              <label for="nominal_transfer" class="form-label">Nominal yang Ditransfer</label>
+              <input type="text" id="nominal_transfer" name="nominal_transfer" placeholder="Contoh: Rp 1.000.000" class="form-input bg-white" />
+            </div>
+          </div>
+
+          <!-- Opsi Berkas Administrasi Menyusul -->
+          <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer mb-5">
             <input type="checkbox" id="berkas_menyusul" name="berkas_menyusul" class="mt-1 w-4 h-4 accent-emeraldPrimary rounded" />
             <div class="text-sm">
-              <span class="font-bold text-slate-900 block">Berkas Menyusul via WhatsApp</span>
-              <span class="text-xs text-slate-600">Centang opsi ini jika foto Kartu Keluarga atau berkas pendukung jalur belum siap sekarang agar pendaftaran tetap bisa diproses.</span>
+              <span class="font-bold text-slate-900 block">Kartu Keluarga / Berkas Jalur Menyusul</span>
+              <span class="text-xs text-slate-600">Centang jika foto KK atau piagam/SKL belum siap sekarang (dapat diunggah menyusul atau dikirim ke Admin).</span>
             </div>
           </label>
 
@@ -275,38 +382,45 @@
             <div>
               <label for="file_berkas_pendukung" class="form-label">Berkas Pendukung Jalur / Akta Kelahiran (Opsional)</label>
               <input type="file" id="file_berkas_pendukung" accept=".jpg,.jpeg,.png,.pdf" class="file-input" />
-              <p class="text-[11px] text-slate-500 mt-1">Dapat berupa Akta Kelahiran, Sertifikat/Piagam Prestasi, Raport, SKL Alumni, atau Surat Keterangan Miskin (Maks. 2 MB).</p>
+              <p class="text-[11px] text-slate-500 mt-1">Akta Kelahiran, Sertifikat Prestasi, Raport, SKL Alumni, atau Surat Keterangan Miskin (Maks. 2 MB).</p>
             </div>
           </div>
 
           <div class="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>Pernyataan:</strong> Dengan menekan tombol <em>Kirim Pendaftaran</em>, saya menyatakan bahwa seluruh data yang diisikan adalah benar sesuai dokumen resmi.
+            <strong>Pernyataan:</strong> Saya menyatakan seluruh data dan bukti pembayaran yang dikirimkan adalah benar dan sah.
           </div>
         </div>
 
         <!-- NAVIGATION BUTTONS -->
-        <div class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-between gap-3">
+        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
           <button type="button" id="btn-prev" class="hidden px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-2">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Sebelumnya</span>
           </button>
+
           <button type="button" id="btn-next" class="ml-auto px-6 py-3 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-sm shadow-md transition flex items-center gap-2">
             <span>Lanjutkan</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
-          <button type="submit" id="btn-submit" class="hidden ml-auto px-7 py-3.5 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span id="btn-submit-text">Kirim Pendaftaran</span>
-          </button>
+
+          <!-- Tombol Aksi Step 4: Simpan Sementara & Kirim Bukti TF -->
+          <div id="step4-action-group" class="hidden w-full sm:w-auto sm:ml-auto flex flex-col sm:flex-row gap-3">
+            <button type="button" id="btn-save-draft" class="px-5 py-3.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+              <span>Simpan Sementara (Bayar Nanti)</span>
+            </button>
+            <button type="submit" id="btn-submit" class="px-6 py-3.5 rounded-xl bg-amberAccent hover:bg-amberHover text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span id="btn-submit-text">Kirim Pendaftaran &amp; Bukti TF</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>
 
     <!-- ==================== TAMPILAN SUKSES (KARTU BUKTI PENDAFTARAN DIGITAL) ==================== -->
     <div id="success-card" class="hidden space-y-6 animate-fade-in">
-      <!-- Printable Card -->
       <div id="printable-receipt" class="bg-white rounded-3xl border-2 border-emeraldPrimary shadow-xl overflow-hidden">
-        <!-- Kop Kartu -->
         <div class="bg-emeraldPrimary text-white px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -315,26 +429,27 @@
             <div>
               <p class="text-xs font-semibold text-emerald-100 uppercase tracking-wider">Yayasan AL-AMANAH MUKOMUKO</p>
               <h2 class="text-lg sm:text-xl font-extrabold">SIT AL-KAUTSAR MUKOMUKO</h2>
-              <p class="text-xs text-emerald-100">Bukti Pendaftaran Digital SPMB TA 2027/2028 (Formulir GRATIS)</p>
+              <p class="text-xs text-emerald-100">Bukti Registrasi SPMB TA 2027/2028 (Formulir GRATIS)</p>
             </div>
           </div>
           <div class="bg-white/15 px-4 py-2 rounded-xl text-left sm:text-right">
-            <span class="block text-[11px] text-emerald-100 uppercase">Nomor Registrasi</span>
-            <span id="res-no-reg" class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wide">SPMB-2027-001</span>
+            <span class="block text-[11px] text-emerald-100 uppercase">ID Pendaftaran</span>
+            <span id="res-no-reg" class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wide">-</span>
           </div>
         </div>
-        <!-- Body Kartu -->
+
         <div class="p-6 sm:p-8 space-y-5">
-          <div class="flex items-center gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-            <i data-lucide="check-circle-2" class="w-6 h-6 text-emeraldPrimary shrink-0"></i>
+          <div id="res-status-banner" class="flex items-start gap-3 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <i data-lucide="check-circle-2" class="w-6 h-6 text-emeraldPrimary shrink-0 mt-0.5"></i>
             <div class="text-sm">
-              <strong class="block">Alhamdulillah, Pendaftaran Berhasil Tercatat!</strong>
-              <span class="text-xs text-emerald-800">Simpan atau cetak kartu ini, lalu lakukan konfirmasi ke Admin WhatsApp jenjang terkait.</span>
+              <strong id="res-headline" class="block">Alhamdulillah, Data Pendaftaran Berhasil Tersimpan!</strong>
+              <span id="res-subheadline" class="text-xs text-emerald-800">Simpan ID Pendaftaran ini untuk melanjutkan unggah bukti transfer atau mengecek status verifikasi.</span>
             </div>
           </div>
+
           <div class="grid sm:grid-cols-2 gap-4 text-sm border-y border-slate-200 py-5">
             <div>
-              <span class="text-xs text-slate-500 block">Nama Calon Murid</span>
+              <span class="text-xs text-slate-500 block">Nama Lengkap</span>
               <strong id="res-nama" class="text-slate-900 text-base">-</strong>
             </div>
             <div>
@@ -363,55 +478,23 @@
             </div>
             <div>
               <span class="text-xs text-slate-500 block">Status Saat Ini</span>
-              <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amberAccent text-xs font-bold">Menunggu Verifikasi</span>
+              <span id="res-status-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amberAccent text-xs font-bold">-</span>
+            </div>
+          </div>
+
+          <!-- Tautan Pintasan Lanjut Step 4 -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 no-print">
+            <p class="text-xs font-extrabold text-slate-800">Tautan Pintasan Langkah 4 (Upload Bukti Transfer):</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="res-resume-link" readonly class="form-input text-xs bg-white py-2 flex-1" />
+              <button type="button" onclick="salinTautanResume(this)" class="px-4 py-2 rounded-xl bg-emeraldPrimary text-white text-xs font-bold hover:bg-emeraldDark transition shrink-0">
+                <span>Salin Tautan</span>
+              </button>
             </div>
           </div>
 
           <!-- Pengingat Persyaratan Berkas Fisik & Warna Map -->
           <div id="res-requirements" class="p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
-
-          <!-- Rekening Resmi Pembayaran Daftar Ulang -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
-            <div class="flex items-start gap-2.5">
-              <i data-lucide="landmark" class="w-5 h-5 text-emeraldPrimary shrink-0 mt-0.5"></i>
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Rekening Resmi Pembayaran Daftar Ulang</h3>
-                <p class="text-xs text-slate-600 mt-0.5">
-                  Biaya formulir pendaftaran <strong>GRATIS</strong>. Transfer hanya dilakukan saat tahap <strong>Daftar Ulang</strong> sesuai arahan panitia ke salah satu rekening resmi berikut:
-                </p>
-              </div>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <!-- Bank BRI (Ganti nomor rekening 1231230001 dengan nomor resmi BRI) -->
-              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <span class="inline-block px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-extrabold uppercase">Bank BRI</span>
-                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230001</p>
-                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
-                </div>
-                <button type="button" onclick="salinRekening('1231230001', this)" class="no-print shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                  <span>Salin</span>
-                </button>
-              </div>
-              <!-- Bank BSI (Ganti nomor rekening 1231230002 dengan nomor resmi BSI) -->
-              <div class="bg-white rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emeraldPrimary text-[11px] font-extrabold uppercase">Bank BSI</span>
-                  <p class="text-base font-extrabold text-slate-900 tracking-wide mt-1">1231230002</p>
-                  <p class="text-[11px] text-slate-500 truncate">a.n. Sekolah Islam Terpadu Al-Kautsar</p>
-                </div>
-                <button type="button" onclick="salinRekening('1231230002', this)" class="no-print shrink-0 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                  <span>Salin</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p class="text-xs text-slate-500 leading-relaxed">
-            Gunakan Nomor Registrasi atau Nomor WhatsApp di atas untuk memantau status verifikasi berkas dan jadwal observasi pada halaman <strong>Cek Status</strong>.
-          </p>
         </div>
       </div>
 
@@ -419,11 +502,11 @@
       <div class="grid sm:grid-cols-2 gap-3.5 no-print">
         <button type="button" onclick="window.print()" class="py-3.5 px-5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
           <i data-lucide="printer" class="w-5 h-5"></i>
-          <span>Cetak / Simpan PDF Bukti Daftar</span>
+          <span>Cetak / Simpan PDF Bukti</span>
         </button>
         <a id="btn-wa-confirm" href="#" target="_blank" rel="noopener noreferrer" class="py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span>Konfirmasi ke Admin WhatsApp</span>
+          <span id="btn-wa-confirm-text">Kirim Link / Konfirmasi WhatsApp</span>
         </a>
       </div>
       <div class="text-center no-print">
@@ -456,27 +539,5 @@
 
   <script src="assets/js/main.js"></script>
   <script src="assets/js/form.js"></script>
-  <script>
-    function salinRekening(nomor, btn) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(nomor);
-      } else {
-        const temp = document.createElement('input');
-        temp.value = nomor;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      }
-      const label = btn.querySelector('span');
-      const teksAsli = label.textContent;
-      label.textContent = 'Tersalin!';
-      btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
-      setTimeout(() => {
-        label.textContent = teksAsli;
-        btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
-      }, 1800);
-    }
-  </script>
 </body>
 </html>
