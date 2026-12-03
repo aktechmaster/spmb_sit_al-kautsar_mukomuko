@@ -7,7 +7,7 @@
  * 2. Step 4: Simpan Sementara (Status: Pendaftar) ATAU Upload Bukti TF Booking Seat (min Rp 1.000.000)
  */
 
-const GAS_WEB_APP_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
 
 const UNIT_DATA = {
   'PAUD IT 1': {
