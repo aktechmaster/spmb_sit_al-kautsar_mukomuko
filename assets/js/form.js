@@ -742,7 +742,13 @@ function renderSuccessCard(resData, isDraftSave) {
     waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyelesaikan pendaftaran murid baru:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• Jalur: *${resData.jalur}*\n\nMohon informasi jadwal observasi dan langkah selanjutnya. Terima kasih.`;
   }
 
-  document.getElementById('btn-wa-confirm').href = `https://wa.me/6282281226345?text=${encodeURIComponent(waMsg)}`;
+  const unitAdmin = (window.SPMB_ADMINS && window.SPMB_ADMINS[resData.jenjang]) || {
+    label: 'Admin SPMB',
+    phone: '6282281226345'
+  };
+  document.getElementById('btn-wa-confirm').href = `https://wa.me/${unitAdmin.phone}?text=${encodeURIComponent(waMsg)}`;
+  const waBtnText = document.getElementById('btn-wa-confirm-text');
+  if (waBtnText) waBtnText.textContent = `Konfirmasi ke ${unitAdmin.label}`;
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
