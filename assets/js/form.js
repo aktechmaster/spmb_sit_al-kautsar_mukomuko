@@ -25,7 +25,7 @@ const UNIT_DISPLAY_NAMES = {
 const UNIT_DATA = {
   'PAUD IT 1': {
     prefix: 'PAUD1',
-    kuota: 70,
+    kuota: 82,
     hasProgram: false,
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 2.740.000 / Putri Rp 2.775.000). Formulir pendaftaran GRATIS.', estPutra: 'Rp 2.740.000', estPutri: 'Rp 2.775.000' },
@@ -52,7 +52,7 @@ const UNIT_DATA = {
   },
   'SD IT': {
     prefix: 'SD',
-    kuota: 120,
+    kuota: 112,
     hasProgram: false,
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 6.950.000 / Putri Rp 7.000.000). Sudah termasuk 5 stel seragam.', estPutra: 'Rp 6.950.000', estPutri: 'Rp 7.000.000' },
@@ -85,7 +85,7 @@ const UNIT_DATA = {
   },
   'SMA IT': {
     prefix: 'SMA',
-    kuota: 50,
+    kuota: 60,
     hasProgram: true,
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Full Day mulai Rp 8.700.000 • Boarding mulai Rp 10.300.000 (dapat dicicil 6 bulan, bonus lunas Rp 100.000).', estPutra: 'Rp 8.700.000 (FD) / Rp 10.300.000 (BD)', estPutri: 'Rp 8.900.000 (FD) / Rp 10.500.000 (BD)' },
