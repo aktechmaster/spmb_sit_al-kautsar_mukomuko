@@ -865,9 +865,10 @@
             </div>
           </div>
           <p class="text-sm text-slate-400 leading-relaxed">
-            Lembaga pendidikan Islam terpadu di Kabupaten Mukomuko yang menyelenggarakan jenjang PAUD IT 1, PAUD IT 2, SD IT, SMP IT, dan SMA IT.
+            Lembaga pendidikan Islam terpadu di Kabupaten Mukomuko yang menyelenggarakan jenjang SMA IT, SMP IT, SD IT, PAUD IT 2, dan PAUD IT 1.
           </p>
         </div>
+
         <!-- Tautan Cepat -->
         <div>
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Tautan Cepat</h4>
@@ -878,6 +879,7 @@
             <li><a href="#rincian-biaya" class="hover:text-amber-400 transition">Rincian Biaya &amp; Persyaratan</a></li>
           </ul>
         </div>
+
         <!-- Kontak & Alamat -->
         <div>
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Alamat &amp; Kontak Resmi</h4>
@@ -888,7 +890,13 @@
             </li>
             <li class="flex items-start gap-2.5">
               <i data-lucide="phone" class="w-4 h-4 text-amber-400 shrink-0 mt-1"></i>
-              <span>Admin SMP IT: +62 822-8122-6345</span>
+              <button
+                type="button"
+                onclick="document.getElementById('wa-modal').classList.remove('hidden')"
+                class="text-left hover:text-amber-400 underline decoration-slate-600 underline-offset-4 transition"
+              >
+                Hubungi Admin Per Jenjang (WhatsApp)
+              </button>
             </li>
             <li class="flex items-start gap-2.5">
               <i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0 mt-1"></i>
@@ -897,6 +905,7 @@
           </ul>
         </div>
       </div>
+
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <p>&copy; 2026–2027 Yayasan AL-AMANAH MUKOMUKO — SIT AL-KAUTSAR MUKOMUKO. Hak Cipta Dilindungi.</p>
         <p>Portal SPMB Tahun Ajaran 2027/2028</p>
@@ -921,6 +930,7 @@
         <!-- Diisi otomatis oleh assets/js/main.js -->
       </div>
     </div>
+
     <!-- Floating Button -->
     <button
       type="button"
