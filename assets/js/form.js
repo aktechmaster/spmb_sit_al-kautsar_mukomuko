@@ -1,12 +1,6 @@
 /**
  * FORM.JS - PORTAL PENDAFTARAN & CEK STATUS SPMB 2027/2028
  * SIT AL-KAUTSAR MUKOMUKO
- *
- * Aturan Alur & Visual Status:
- * - Jalur Alumni Potongan 50%: Wajib Booking Seat min. Rp 1.000.000
- * - Jalur Non-Alumni 50%: Tanpa Booking Seat & langsung terverifikasi
- * - Kotak upload bukti bayar otomatis disembunyikan setelah bukti TF terunggah (kecuali ditolak Admin)
- * - Kotak upload berkas (KK / Berkas Pendukung) otomatis terkunci untuk file yang sudah terunggah
  */
 
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
@@ -146,7 +140,7 @@ function lockSelectedJenjang(jenjangValue) {
     document.getElementById('locked-jenjang-kuota').textContent = `Kuota Awal: ${cfg.kuota} Siswa • Formulir GRATIS`;
   }
 
-  const mainHeading = document.querySelector('#form-header h1');
+  const mainHeading = document.getElementById('main-page-title');
   if (mainHeading) mainHeading.textContent = `Pendaftaran ${displayName} TA 2027/2028`;
 
   const step1Title = document.getElementById('step1-title');
@@ -165,7 +159,7 @@ function unlockJenjangSelect() {
   document.getElementById('locked-jenjang-card')?.classList.add('hidden');
   document.getElementById('jenjang-select-wrapper')?.classList.remove('hidden');
 
-  const mainHeading = document.querySelector('#form-header h1');
+  const mainHeading = document.getElementById('main-page-title');
   if (mainHeading) mainHeading.textContent = 'Pendaftaran Murid Baru TA 2027/2028';
 
   const step1Title = document.getElementById('step1-title');
@@ -184,7 +178,7 @@ function initRegistrationPage() {
   bindRegistrationListeners();
 
   if (regParam) {
-    loadResumeRegistration(regParam);
+    loadResumeRegistration(regParam.trim());
     return;
   }
 
@@ -389,19 +383,42 @@ function startNewChildWithSameWa(waVal) {
   goToStep(1);
 }
 
-async function loadResumeRegistration(noReg) {
+function showResumeLoadingState(noReg, errorMsg) {
+  const loadingCard = document.getElementById('resume-loading-card');
+  const titleEl = document.getElementById('resume-loading-title');
+  const descEl = document.getElementById('resume-loading-desc');
+  const actionsEl = document.getElementById('resume-loading-actions');
+  const retryBtn = document.getElementById('btn-retry-resume');
+
   document.getElementById('wa-lookup-card')?.classList.add('hidden');
-  document.getElementById('registration-container')?.classList.remove('hidden');
+  document.getElementById('registration-container')?.classList.add('hidden');
+
+  const mainHeading = document.getElementById('main-page-title');
+  if (mainHeading) mainHeading.textContent = `Kelengkapan Berkas (${noReg})`;
+
+  if (loadingCard) loadingCard.classList.remove('hidden');
+
+  if (errorMsg) {
+    if (titleEl) titleEl.textContent = 'Gagal Memuat Data Pendaftaran';
+    if (descEl) descEl.textContent = errorMsg;
+    if (actionsEl) actionsEl.classList.remove('hidden');
+    if (retryBtn) retryBtn.onclick = () => loadResumeRegistration(noReg);
+  } else {
+    if (titleEl) titleEl.textContent = `Memuat Data ID ${noReg}...`;
+    if (descEl) descEl.textContent = 'Mohon tunggu sebentar, sistem sedang menyiapkan formulir kelengkapan berkas Anda.';
+    if (actionsEl) actionsEl.classList.add('hidden');
+  }
+}
+
+async function loadResumeRegistration(noReg) {
+  showResumeLoadingState(noReg, null);
 
   try {
     const res = await fetch(`${GAS_WEB_APP_URL}?action=getReg&reg=${encodeURIComponent(noReg)}`);
     const data = await res.json();
 
     if (!data.success || !data.record) {
-      showAlert('Data dengan ID ' + noReg + ' tidak ditemukan. Silakan isi pendaftaran baru.');
-      resumeRegId = null;
-      resumeRecord = null;
-      goToStep(1);
+      showResumeLoadingState(noReg, data.message || `Data pendaftaran dengan ID ${noReg} tidak ditemukan di server.`);
       return;
     }
 
@@ -413,7 +430,6 @@ async function loadResumeRegistration(noReg) {
     const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
     const isRejected = statusLower.includes('ditolak');
     const isWaitingAdmin = statusLower.includes('verifikasi admin');
-    const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
 
     const banner = document.getElementById('resume-banner');
     const statusNoteEl = document.getElementById('resume-status-note');
@@ -446,7 +462,7 @@ async function loadResumeRegistration(noReg) {
 
     document.getElementById('resume-badge-reg').textContent = 'ID: ' + rec.no_reg;
     document.getElementById('resume-badge-status').textContent = rec.status;
-    document.getElementById('resume-nama').textContent = `${rec.nama_masked} (${rec.jenjang}${rec.program ? ' - ' + rec.program : ''})`;
+    document.getElementById('resume-nama').textContent = `${rec.nama_lengkap || rec.nama_masked} (${rec.jenjang}${rec.program ? ' - ' + rec.program : ''})`;
     document.getElementById('resume-detail').textContent = `Jalur: ${rec.jalur} • Estimasi Daftar Ulang: ${rec.estimasi}`;
 
     if (rec.catatan_admin) {
@@ -458,8 +474,13 @@ async function loadResumeRegistration(noReg) {
     configureResumeStep4(rec);
     renderStep4Requirements(rec.jenjang, rec.jalur);
     goToStep(4);
+
+    // Baru tampilkan container setelah Step 4 siap sepenuhnya agar Step 1 tidak pernah muncul
+    document.getElementById('resume-loading-card')?.classList.add('hidden');
+    document.getElementById('registration-container')?.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
   } catch (err) {
-    showAlert('Gagal memuat data pendaftaran. Periksa koneksi internet Anda.');
+    showResumeLoadingState(noReg, 'Gagal terhubung ke server spreadsheet. Periksa koneksi internet Anda lalu coba lagi.');
   }
 }
 
@@ -482,12 +503,10 @@ function configureResumeStep4(rec) {
   const btnSubmit = document.getElementById('btn-submit');
   const btnSubmitText = document.getElementById('btn-submit-text');
 
-  // 1. Atur Bagian Bukti Transfer (Khusus Alumni 50%)
   const needsBuktiTf = isAlumni50 && (!rec.has_bukti_tf || isRejected);
 
   if (isAlumni50) {
     if (needsBuktiTf) {
-      // Belum upload bukti TF atau ditolak -> Tampilkan rekening & kotak upload bukti TF
       if (titleEl) titleEl.textContent = isRejected
         ? '4. Upload Ulang Bukti Transfer Booking Seat'
         : '4. Upload Bukti Transfer Booking Seat Alumni 50%';
@@ -498,7 +517,6 @@ function configureResumeStep4(rec) {
       uploadBox?.classList.remove('hidden');
       uploadedInfoBox?.classList.add('hidden');
     } else {
-      // Bukti TF SUDAH DIUNGGAH & tidak ditolak -> Sembunyikan kotak upload bukti bayar & rekening!
       if (titleEl) titleEl.textContent = '4. Status Pembayaran & Kelengkapan Berkas';
       if (subEl) {
         subEl.innerHTML = 'Bukti transfer Booking Seat Anda sudah tersimpan. Anda dapat memantau status verifikasi atau menyusulkan berkas administrasi yang belum diunggah.';
@@ -528,17 +546,15 @@ function configureResumeStep4(rec) {
       }
     }
   } else {
-    // Jalur Reguler / Non-Alumni 50%
-    if (titleEl) titleEl.textContent = '4. Status Pendaftaran & Kelengkapan Berkas';
+    if (titleEl) titleEl.textContent = '4. Lengkapi Berkas Susulan Pendaftaran';
     if (subEl) {
-      subEl.innerHTML = 'Pendaftaran jalur ini <strong>GRATIS & tanpa Booking Seat</strong>. Jika ada berkas yang belum sempat diunggah saat mendaftar, Anda dapat menyusulkannya di bawah ini.';
+      subEl.innerHTML = 'Pendaftaran jalur ini <strong>GRATIS & tanpa Booking Seat</strong>. Silakan unggah berkas susulan (Kartu Keluarga / Akta Kelahiran / Berkas Jalur) yang belum terunggah di bawah ini.';
     }
     rekBox?.classList.add('hidden');
     uploadBox?.classList.add('hidden');
     uploadedInfoBox?.classList.add('hidden');
   }
 
-  // 2. Atur Bagian Berkas Administrasi (KK & Berkas Pendukung) -> Kunci yang sudah terunggah!
   document.getElementById('wrapper-berkas-menyusul')?.classList.add('hidden');
 
   const hasKk = Boolean(rec.has_kk);
@@ -557,7 +573,6 @@ function configureResumeStep4(rec) {
   if (kkInputWrap) kkInputWrap.classList.toggle('hidden', hasKk);
   if (pendukungInputWrap) pendukungInputWrap.classList.toggle('hidden', hasPendukung);
 
-  // 3. Atur Tombol Submit & Tautan Cek Status
   btnDraft?.classList.add('hidden');
   const hasMissingDocs = !hasKk || !hasPendukung;
   const canUploadAnything = needsBuktiTf || hasMissingDocs;
@@ -567,7 +582,6 @@ function configureResumeStep4(rec) {
   if (gotoStatusBtn) gotoStatusBtn.href = `cek-status.html?reg=${encodeURIComponent(rec.no_reg)}`;
 
   if (!canUploadAnything) {
-    // Semua berkas & bukti bayar sudah lengkap -> sembunyikan tombol submit & pernyataan!
     btnSubmit?.classList.add('hidden');
     document.getElementById('statement-box')?.classList.add('hidden');
     completeBox?.classList.remove('hidden');
@@ -947,7 +961,6 @@ function renderSuccessCard(resData, isDraftSave) {
   const resumeUrl = resData.resume_url || `${window.location.origin}${window.location.pathname}?reg=${encodeURIComponent(resData.no_reg)}`;
 
   if (isAlumni50 && isDraftSave) {
-    // 1. BELUM BAYAR BOOKING SEAT -> ORANYE TEGAS
     receiptCard.className = 'bg-white rounded-3xl border-2 border-orange-500 shadow-xl overflow-hidden';
     statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-500 text-orange-950 shadow-sm';
     if (iconWrap) {
@@ -964,7 +977,6 @@ function renderSuccessCard(resData, isDraftSave) {
     if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):';
     document.getElementById('res-resume-link').value = resumeUrl;
   } else if (isAlumni50 && !isVerified) {
-    // 2. BUKTI TF TERKIRIM TAPI BELUM DIVERIFIKASI ADMIN -> ORANYE
     receiptCard.className = 'bg-white rounded-3xl border-2 border-orange-400 shadow-xl overflow-hidden';
     statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-400 text-orange-950 shadow-sm';
     if (iconWrap) {
@@ -985,7 +997,6 @@ function renderSuccessCard(resData, isDraftSave) {
       resumeBox?.classList.add('hidden');
     }
   } else {
-    // 3. SUDAH TERVERIFIKASI / JALUR NON-ALUMNI 50% -> HIJAU
     receiptCard.className = 'bg-white rounded-3xl border-2 border-emeraldPrimary shadow-xl overflow-hidden';
     statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary text-emerald-900';
     if (iconWrap) {
@@ -1250,10 +1261,10 @@ function renderStatusCards(records, searchedByRegId) {
               ${rec.has_bukti_tf ? '✓ Bukti TF Terunggah' : '• Belum Upload Bukti TF'}
             </span>
           ` : ''}
-          <span class="px-2.5 py-1 rounded-lg ${rec.has_kk ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-slate-200 text-slate-600'}">
+          <span class="px-2.5 py-1 rounded-lg ${rec.has_kk ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-orange-100 text-orange-800 border border-orange-300'}">
             ${rec.has_kk ? '✓ KK Terunggah' : '• KK Menyusul'}
           </span>
-          <span class="px-2.5 py-1 rounded-lg ${rec.has_pendukung ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-slate-200 text-slate-600'}">
+          <span class="px-2.5 py-1 rounded-lg ${rec.has_pendukung ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-orange-100 text-orange-800 border border-orange-300'}">
             ${rec.has_pendukung ? '✓ Berkas Jalur Ada' : '• Berkas Jalur Menyusul'}
           </span>
         </div>
