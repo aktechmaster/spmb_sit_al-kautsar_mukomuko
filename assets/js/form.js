@@ -5,8 +5,9 @@
  * Aturan Alur & Visual Status:
  * - Jalur Alumni Potongan 50%: Wajib Booking Seat min. Rp 1.000.000
  * - Jalur Non-Alumni 50%: Tanpa Booking Seat & langsung terverifikasi
- * - Notifikasi Merah Mencolok untuk transaksi belum selesai / belum terverifikasi Admin
- * - Notifikasi Hijau hanya jika status sudah resmi Calon Siswa (Terverifikasi)
+ * - Oranye: Transaksi belum selesai / menunggu verifikasi Admin (perlu perhatian)
+ * - Merah: Bukti transfer ditolak Admin (wajib upload ulang)
+ * - Hijau: Resmi berstatus Calon Siswa (Terverifikasi)
  */
 
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
@@ -290,17 +291,17 @@ async function handleCheckWaLookup() {
       data.records.forEach((rec) => {
         const statusLower = String(rec.status || '').toLowerCase();
         const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
-        const isWaitingAdmin = statusLower.includes('verifikasi admin');
+        const isRejected = statusLower.includes('ditolak');
         const needsBookingUpload = Boolean(rec.is_alumni_booking) && !isVerified;
 
         let cardBorder = 'border-emerald-300 bg-surface';
         let badgeStyle = 'bg-emeraldPrimary text-white';
-        if (!isVerified && isWaitingAdmin) {
-          cardBorder = 'border-2 border-red-400 bg-red-50/40';
+        if (isRejected) {
+          cardBorder = 'border-2 border-red-500 bg-red-50/40';
           badgeStyle = 'bg-red-600 text-white';
         } else if (!isVerified) {
-          cardBorder = 'border-2 border-red-500 bg-red-50/60';
-          badgeStyle = 'bg-red-600 text-white';
+          cardBorder = 'border-2 border-orange-400 bg-orange-50/50';
+          badgeStyle = 'bg-orange-500 text-white';
         }
 
         html += `
@@ -317,7 +318,7 @@ async function handleCheckWaLookup() {
               <button
                 type="button"
                 onclick="loadResumeRegistration('${rec.no_reg}')"
-                class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow transition shrink-0"
+                class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shadow transition shrink-0"
               >
                 Lanjutkan Upload Bukti TF (Step 4) →
               </button>
@@ -381,15 +382,19 @@ async function loadResumeRegistration(noReg) {
 
     const statusLower = String(rec.status || '').toLowerCase();
     const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
+    const isRejected = statusLower.includes('ditolak');
 
     const banner = document.getElementById('resume-banner');
     banner.classList.remove('hidden');
     if (isVerified) {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold';
-    } else {
+    } else if (isRejected) {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-500 space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold';
+    } else {
+      banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-500 space-y-2';
+      document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold';
     }
 
     document.getElementById('resume-badge-reg').textContent = 'ID: ' + rec.no_reg;
@@ -503,7 +508,7 @@ function updateJalurInfo() {
         <span class="text-emerald-800 block">Estimasi Biaya Daftar Ulang:</span>
         <strong class="text-sm font-extrabold text-emeraldPrimary">Putra: ${foundJalur.estPutra} • Putri: ${foundJalur.estPutri}</strong>
       </div>
-      <span class="px-2.5 py-1 rounded-lg bg-white border ${isAlumni50 ? 'border-red-300 text-red-700' : 'border-emerald-200 text-emeraldPrimary'} font-bold">
+      <span class="px-2.5 py-1 rounded-lg bg-white border ${isAlumni50 ? 'border-orange-300 text-orange-700' : 'border-emerald-200 text-emeraldPrimary'} font-bold">
         ${isAlumni50 ? 'Wajib Booking Seat Min. Rp 1.000.000' : 'Formulir GRATIS • Tanpa Booking Seat'}
       </span>
     </div>
@@ -748,34 +753,34 @@ function renderSuccessCard(resData, isDraftSave) {
   const resumeUrl = resData.resume_url || `${window.location.origin}${window.location.pathname}?reg=${encodeURIComponent(resData.no_reg)}`;
 
   if (isAlumni50 && isDraftSave) {
-    // 1. BELUM BAYAR BOOKING SEAT -> MERAH MENCOLOK
-    receiptCard.className = 'bg-white rounded-3xl border-2 border-red-600 shadow-xl overflow-hidden';
-    statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-600 text-red-950 shadow-sm';
+    // 1. BELUM BAYAR BOOKING SEAT -> ORANYE TEGAS
+    receiptCard.className = 'bg-white rounded-3xl border-2 border-orange-500 shadow-xl overflow-hidden';
+    statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-500 text-orange-950 shadow-sm';
     if (iconWrap) {
-      iconWrap.className = 'shrink-0 mt-0.5 text-red-600';
+      iconWrap.className = 'shrink-0 mt-0.5 text-orange-600';
       iconWrap.innerHTML = '<i data-lucide="alert-triangle" class="w-7 h-7"></i>';
     }
-    headlineEl.className = 'block text-base font-extrabold text-red-700';
-    headlineEl.textContent = 'PERHATIAN: Pendaftaran Belum Selesai — Kuota Promo 50% Belum Dikunci!';
-    subheadlineEl.className = 'text-xs sm:text-sm text-red-900 block mt-1 leading-relaxed';
-    subheadlineEl.textContent = 'Status ananda masih PENDAFTAR SEMENTARA karena bukti transfer Booking Seat (min. Rp 1.000.000) belum diunggah. Segera lakukan transfer & unggah bukti melalui tautan merah di bawah agar kuota promo tidak hangus.';
-    statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold shadow-sm';
+    headlineEl.className = 'block text-base font-extrabold text-orange-700';
+    headlineEl.textContent = 'PERHATIAN: Pendaftaran Belum Selesai — Kuota Promo 50% Belum Dikunci';
+    subheadlineEl.className = 'text-xs sm:text-sm text-orange-950 block mt-1 leading-relaxed';
+    subheadlineEl.textContent = 'Status ananda masih PENDAFTAR SEMENTARA karena bukti transfer Booking Seat (min. Rp 1.000.000) belum diunggah. Segera lakukan transfer & unggah bukti melalui tautan oranye di bawah agar kuota promo terkunci.';
+    statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-extrabold shadow-sm';
 
     resumeBox?.classList.remove('hidden');
     document.getElementById('res-resume-link').value = resumeUrl;
   } else if (isAlumni50 && !isVerified) {
-    // 2. BUKTI TF TERKIRIM TAPI BELUM DIVERIFIKASI ADMIN -> MERAH / PERINGATAN TEGAS
-    receiptCard.className = 'bg-white rounded-3xl border-2 border-red-500 shadow-xl overflow-hidden';
-    statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-500 text-red-950 shadow-sm';
+    // 2. BUKTI TF TERKIRIM TAPI BELUM DIVERIFIKASI ADMIN -> ORANYE
+    receiptCard.className = 'bg-white rounded-3xl border-2 border-orange-400 shadow-xl overflow-hidden';
+    statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-400 text-orange-950 shadow-sm';
     if (iconWrap) {
-      iconWrap.className = 'shrink-0 mt-0.5 text-red-600';
-      iconWrap.innerHTML = '<i data-lucide="alert-circle" class="w-7 h-7"></i>';
+      iconWrap.className = 'shrink-0 mt-0.5 text-orange-600';
+      iconWrap.innerHTML = '<i data-lucide="clock" class="w-7 h-7"></i>';
     }
-    headlineEl.className = 'block text-base font-extrabold text-red-700';
+    headlineEl.className = 'block text-base font-extrabold text-orange-700';
     headlineEl.textContent = 'STATUS BELUM TERVERIFIKASI — Menunggu Pengecekan Admin';
-    subheadlineEl.className = 'text-xs sm:text-sm text-red-900 block mt-1 leading-relaxed';
+    subheadlineEl.className = 'text-xs sm:text-sm text-orange-950 block mt-1 leading-relaxed';
     subheadlineEl.textContent = 'Bukti transfer Booking Seat sudah diterima, namun ananda BELUM berstatus Calon Siswa sampai Admin SPMB memverifikasi mutasi rekening. Silakan konfirmasi via WhatsApp di bawah untuk mempercepat pengecekan.';
-    statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold shadow-sm';
+    statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold shadow-sm';
 
     resumeBox?.classList.remove('hidden');
     document.getElementById('res-resume-link').value = resumeUrl;
@@ -930,13 +935,15 @@ function renderStatusCards(records, searchedByRegId) {
     const isRejected = statusLower.includes('ditolak');
     const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
 
-    let cardBorderClass = 'border-2 border-red-600 bg-red-50/20';
-    let badgeClass = 'bg-red-600 text-white shadow-sm';
-    let bannerClass = 'bg-red-50 border-2 border-red-600 text-red-950';
+    // Default: Pendaftar Sementara (Oranye)
+    let cardBorderClass = 'border-2 border-orange-500 bg-orange-50/20';
+    let badgeClass = 'bg-orange-600 text-white shadow-sm';
+    let bannerClass = 'bg-orange-50 border-2 border-orange-500 text-orange-950';
     let bannerIcon = 'alert-triangle';
-    let bannerIconColor = 'text-red-600';
+    let bannerIconColor = 'text-orange-600';
     let bannerTitle = 'PERHATIAN: TRANSAKSI BELUM SELESAI (KUOTA BELUM DIKUNCI)';
     let bannerMsg = 'Status masih Pendaftar Sementara. Khusus Jalur Alumni 50%, kuota promo belum dikunci sampai bukti transfer Booking Seat min. Rp 1.000.000 diunggah dan diverifikasi Admin.';
+    let actionBtnClass = 'bg-orange-600 hover:bg-orange-700';
 
     if (isVerified) {
       cardBorderClass = 'border-2 border-emeraldPrimary bg-surface';
@@ -947,11 +954,11 @@ function renderStatusCards(records, searchedByRegId) {
       bannerTitle = 'TERVERIFIKASI — Resmi Terdaftar sebagai Calon Siswa';
       bannerMsg = 'Alhamdulillah! Ananda resmi tercatat sebagai Calon Siswa SIT Al-Kautsar Mukomuko dan kuota kursi telah dikunci.';
     } else if (isWaitingAdmin) {
-      cardBorderClass = 'border-2 border-red-500 bg-red-50/15';
-      badgeClass = 'bg-red-600 text-white shadow-sm';
-      bannerClass = 'bg-red-50 border-2 border-red-500 text-red-950';
-      bannerIcon = 'alert-circle';
-      bannerIconColor = 'text-red-600';
+      cardBorderClass = 'border-2 border-orange-400 bg-orange-50/15';
+      badgeClass = 'bg-orange-500 text-white shadow-sm';
+      bannerClass = 'bg-orange-50 border-2 border-orange-400 text-orange-950';
+      bannerIcon = 'clock';
+      bannerIconColor = 'text-orange-600';
       bannerTitle = 'STATUS BELUM TERVERIFIKASI — Menunggu Pengecekan Admin';
       bannerMsg = 'Bukti transfer Booking Seat sudah diterima dan sedang dalam antrean pengecekan mutasi oleh Admin SPMB. Kuota kursi baru terkunci setelah status berubah hijau menjadi Calon Siswa (Terverifikasi).';
     } else if (isRejected) {
@@ -961,7 +968,8 @@ function renderStatusCards(records, searchedByRegId) {
       bannerIcon = 'x-octagon';
       bannerIconColor = 'text-red-700';
       bannerTitle = 'PERHATIAN: BUKTI TRANSFER DITOLAK — WAJIB UPLOAD ULANG';
-      bannerMsg = 'Bukti transfer tidak valid atau perlu diperbaiki. Segera klik tombol merah di bawah untuk mengunggah ulang bukti transfer di Langkah 4.';
+      bannerMsg = 'Bukti transfer tidak valid atau perlu diperbaiki. Segera klik tombol di bawah untuk mengunggah ulang bukti transfer di Langkah 4.';
+      actionBtnClass = 'bg-red-600 hover:bg-red-700';
     }
 
     const displayName = searchedByRegId ? (rec.nama_lengkap || rec.nama_masked) : (rec.nama_masked || rec.nama_lengkap);
@@ -1010,8 +1018,8 @@ function renderStatusCards(records, searchedByRegId) {
         <!-- Status Kelengkapan Berkas -->
         <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
           ${isAlumni50 ? `
-            <span class="px-2.5 py-1 rounded-lg ${rec.has_bukti_tf ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-red-100 text-red-700 border border-red-300'}">
-              ${rec.has_bukti_tf ? '✓ Bukti TF Terunggah' : '✕ Belum Upload Bukti TF'}
+            <span class="px-2.5 py-1 rounded-lg ${rec.has_bukti_tf ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-orange-100 text-orange-800 border border-orange-300'}">
+              ${rec.has_bukti_tf ? '✓ Bukti TF Terunggah' : '• Belum Upload Bukti TF'}
             </span>
           ` : ''}
           <span class="px-2.5 py-1 rounded-lg ${rec.has_kk ? 'bg-emerald-100 text-emeraldPrimary' : 'bg-slate-200 text-slate-600'}">
@@ -1024,7 +1032,7 @@ function renderStatusCards(records, searchedByRegId) {
 
         ${(!isVerified && isAlumni50) ? `
           <div class="pt-2">
-            <a href="${resumeHref}" class="w-full py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+            <a href="${resumeHref}" class="w-full py-3.5 px-4 rounded-xl ${actionBtnClass} text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
               <span>${rec.has_bukti_tf ? 'Perbarui / Upload Ulang Bukti TF (Langkah 4)' : 'Lanjutkan Upload Bukti Transfer Sekarang (Langkah 4)'}</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
