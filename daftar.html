@@ -89,12 +89,31 @@
           Biaya Pendaftaran GRATIS
         </span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+      <h1 id="main-page-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
         Pendaftaran Murid Baru TA 2027/2028
       </h1>
       <p class="text-sm text-slate-600 mt-1.5">
         SIT AL-KAUTSAR MUKOMUKO • Yayasan AL-AMANAH MUKOMUKO
       </p>
+    </div>
+
+    <!-- ==================== PANEL LOADING RESUME STEP 4 ==================== -->
+    <div id="resume-loading-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg p-8 text-center space-y-4 mb-6 no-print">
+      <div id="resume-loading-spinner" class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emeraldPrimary flex items-center justify-center animate-pulse">
+        <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+      </div>
+      <div>
+        <h2 id="resume-loading-title" class="text-lg font-extrabold text-slate-900">Memuat Data Pendaftaran...</h2>
+        <p id="resume-loading-desc" class="text-xs text-slate-500 mt-1">Mohon tunggu sebentar, sistem sedang menyiapkan formulir kelengkapan berkas Anda.</p>
+      </div>
+      <div id="resume-loading-actions" class="hidden pt-2 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" id="btn-retry-resume" class="px-5 py-2.5 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-xs shadow transition">
+          Coba Muat Ulang
+        </button>
+        <a href="cek-status.html" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition">
+          Kembali ke Cek Status
+        </a>
+      </div>
     </div>
 
     <!-- ==================== PANEL VERIFIKASI / LACAK NOMOR WA (STEP 0) ==================== -->
@@ -167,7 +186,7 @@
           <h2 id="step1-title" class="text-lg font-extrabold text-slate-900 mb-1">1. Pilihan Jenjang, Program &amp; Jalur</h2>
           <p id="step1-subtitle" class="text-xs text-slate-500 mb-6">Pilih jenjang pendidikan untuk memunculkan pilihan program dan jalur potongan yang sesuai.</p>
           <div class="space-y-5">
-            <!-- Kartu Jenjang Terkunci (Muncul jika ortu klik kartu jenjang dari halaman depan) -->
+            <!-- Kartu Jenjang Terkunci -->
             <div id="locked-jenjang-card" class="hidden p-4 rounded-2xl bg-emerald-50/80 border-2 border-emeraldPrimary/30 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <img
@@ -186,7 +205,7 @@
               </button>
             </div>
 
-            <!-- Dropdown Jenjang (Hanya tampil jika ortu masuk tanpa memilih kartu jenjang) -->
+            <!-- Dropdown Jenjang -->
             <div id="jenjang-select-wrapper">
               <label for="jenjang" class="form-label">Jenjang yang Dituju <span class="text-red-500">*</span></label>
               <select id="jenjang" name="jenjang" required class="form-input">
@@ -199,7 +218,7 @@
               </select>
             </div>
 
-            <!-- Pilihan Program (Muncul Otomatis untuk SMP IT & SMA IT) -->
+            <!-- Pilihan Program -->
             <div id="program-wrapper" class="hidden">
               <label for="program" class="form-label">Pilihan Program Pendidikan <span class="text-red-500">*</span></label>
               <select id="program" name="program" class="form-input">
@@ -225,10 +244,7 @@
               </div>
             </div>
 
-            <!-- Info Detail Jalur (Dinamis dari form.js) -->
             <div id="jalur-detail-card" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
-
-            <!-- Preview Estimasi Biaya (Dinamis dari form.js) -->
             <div id="form-cost-preview" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200"></div>
           </div>
         </div>
@@ -335,7 +351,7 @@
             Biaya formulir pendaftaran <strong>GRATIS (Rp 0)</strong>. Anda dapat mengunggah berkas pendukung sekarang atau mencentang opsi menyusul untuk langsung mengirim formulir.
           </p>
 
-          <!-- Kotak Status Bukti Transfer Sudah Diterima (Muncul jika Alumni 50% sudah upload bukti TF & tidak ditolak) -->
+          <!-- Kotak Status Bukti Transfer Sudah Diterima -->
           <div id="booking-uploaded-info" class="hidden p-4 sm:p-5 rounded-2xl border-2 mb-5 flex items-start gap-3">
             <span id="booking-uploaded-icon" class="shrink-0 mt-0.5">
               <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -383,10 +399,10 @@
             </div>
           </div>
 
-          <!-- Pengingat Persyaratan Unit (Dinamis dari form.js) -->
+          <!-- Pengingat Persyaratan Unit -->
           <div id="step4-requirements-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 mb-5"></div>
 
-          <!-- Upload Bukti Transfer (KHUSUS JALUR ALUMNI POTONGAN 50% YANG BELUM UPLOAD / DITOLAK) -->
+          <!-- Upload Bukti Transfer -->
           <div id="booking-upload-box" class="hidden p-4 sm:p-5 rounded-2xl bg-orange-50/70 border-2 border-orange-400/60 space-y-4 mb-5">
             <div>
               <label for="file_bukti_tf" class="form-label text-slate-900">
@@ -410,7 +426,7 @@
             </div>
           </label>
 
-          <!-- Status Berkas Sudah Terunggah (Saat Mode Resume) -->
+          <!-- Status Berkas Sudah Terunggah -->
           <div id="uploaded-docs-badges" class="hidden space-y-2.5 mb-5">
             <div id="uploaded-kk-info" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emeraldPrimary flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
@@ -435,7 +451,7 @@
             </div>
           </div>
 
-          <!-- Kotak Informasi Jika Seluruh Berkas Sudah Lengkap pada Mode Resume -->
+          <!-- Kotak Informasi Jika Seluruh Berkas Sudah Lengkap -->
           <div id="all-docs-complete-box" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span>Seluruh berkas yang diperlukan untuk pendaftaran ini sudah lengkap tersimpan di sistem.</span>
             <a id="btn-goto-cek-status" href="cek-status.html" class="px-4 py-2.5 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-xs text-center shrink-0 transition">
@@ -498,7 +514,6 @@
         </div>
 
         <div class="p-6 sm:p-8 space-y-5">
-          <!-- Kotak Notifikasi Status (Berubah Warna Otomatis sesuai Status Verifikasi) -->
           <div id="res-status-banner" class="flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary text-emerald-900">
             <span id="res-status-icon-wrap" class="shrink-0 mt-0.5 text-emeraldPrimary">
               <i data-lucide="check-circle-2" class="w-6 h-6"></i>
@@ -546,7 +561,7 @@
 
           <!-- Tautan Pintasan Lanjut Step 4 -->
           <div id="res-resume-box" class="hidden p-4 rounded-2xl bg-orange-50/80 border-2 border-orange-300 space-y-2 no-print">
-            <p id="res-resume-title" class="text-xs font-extrabold text-orange-950">Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):</p>
+            <p id="res-resume-title" class="text-xs font-extrabold text-orange-950">Tautan Pintasan Langkah 4:</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="res-resume-link" readonly class="form-input text-xs bg-white py-2 flex-1 border-orange-200" />
               <button type="button" onclick="salinTautanResume(this)" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition shrink-0">
@@ -599,7 +614,7 @@
     </button>
   </div>
 
-  <script src="assets/js/main.js"></script>
-  <script src="assets/js/form.js"></script>
+  <script src="assets/js/main.js?v=20261210"></script>
+  <script src="assets/js/form.js?v=20261210"></script>
 </body>
 </html>
