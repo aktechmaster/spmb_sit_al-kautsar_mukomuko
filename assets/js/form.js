@@ -991,7 +991,7 @@ function renderSuccessCard(resData, isDraftSave) {
 
     if (hasMissingDocs) {
       resumeBox?.classList.remove('hidden');
-      if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Lengkapi Berkas Susulan (KK / Akta Kelahiran):';
+      if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Lengkapi Berkas Susulan:';
       document.getElementById('res-resume-link').value = resumeUrl;
     } else {
       resumeBox?.classList.add('hidden');
@@ -1207,7 +1207,7 @@ function renderStatusCards(records, searchedByRegId) {
       bottomActionHtml = `
         <div class="pt-2">
           <a href="${resumeHref}" class="w-full py-3 px-4 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
-            <span>Lengkapi Berkas Susulan (KK / Akta Kelahiran)</span>
+            <span>Lengkapi Berkas Susulan</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </a>
         </div>
