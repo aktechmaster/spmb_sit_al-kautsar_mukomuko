@@ -326,6 +326,7 @@
             </div>
             <p class="text-sm font-extrabold text-slate-900" id="resume-nama">-</p>
             <p class="text-xs text-slate-700 font-medium" id="resume-detail">-</p>
+            <p class="text-xs font-semibold leading-relaxed pt-1" id="resume-status-note"></p>
             <div id="resume-catatan-box" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-300 text-xs text-red-900 font-bold"></div>
           </div>
 
@@ -333,6 +334,17 @@
           <p id="step4-subtitle" class="text-xs text-slate-500 mb-5">
             Biaya formulir pendaftaran <strong>GRATIS (Rp 0)</strong>. Anda dapat mengunggah berkas pendukung sekarang atau mencentang opsi menyusul untuk langsung mengirim formulir.
           </p>
+
+          <!-- Kotak Status Bukti Transfer Sudah Diterima (Muncul jika Alumni 50% sudah upload bukti TF & tidak ditolak) -->
+          <div id="booking-uploaded-info" class="hidden p-4 sm:p-5 rounded-2xl border-2 mb-5 flex items-start gap-3">
+            <span id="booking-uploaded-icon" class="shrink-0 mt-0.5">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </span>
+            <div class="text-xs leading-relaxed">
+              <strong id="booking-uploaded-title" class="block text-sm font-extrabold mb-0.5">Bukti Transfer Booking Seat Sudah Diterima</strong>
+              <span id="booking-uploaded-desc">Bukti pembayaran Anda sudah tersimpan di sistem dan sedang dalam proses verifikasi Admin SPMB.</span>
+            </div>
+          </div>
 
           <!-- Kotak Rekening Resmi BRI & BSI (KHUSUS JALUR ALUMNI POTONGAN 50%) -->
           <div id="booking-rekening-box" class="hidden p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3 mb-5">
@@ -374,7 +386,7 @@
           <!-- Pengingat Persyaratan Unit (Dinamis dari form.js) -->
           <div id="step4-requirements-box" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 mb-5"></div>
 
-          <!-- Upload Bukti Transfer (KHUSUS JALUR ALUMNI POTONGAN 50%) -->
+          <!-- Upload Bukti Transfer (KHUSUS JALUR ALUMNI POTONGAN 50% YANG BELUM UPLOAD / DITOLAK) -->
           <div id="booking-upload-box" class="hidden p-4 sm:p-5 rounded-2xl bg-orange-50/70 border-2 border-orange-400/60 space-y-4 mb-5">
             <div>
               <label for="file_bukti_tf" class="form-label text-slate-900">
@@ -390,7 +402,7 @@
           </div>
 
           <!-- Opsi Berkas Administrasi Menyusul -->
-          <label class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer mb-5">
+          <label id="wrapper-berkas-menyusul" class="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer mb-5">
             <input type="checkbox" id="berkas_menyusul" name="berkas_menyusul" class="mt-1 w-4 h-4 accent-emeraldPrimary rounded" />
             <div class="text-sm">
               <span class="font-bold text-slate-900 block">Kartu Keluarga / Berkas Jalur Menyusul</span>
@@ -398,20 +410,40 @@
             </div>
           </label>
 
+          <!-- Status Berkas Sudah Terunggah (Saat Mode Resume) -->
+          <div id="uploaded-docs-badges" class="hidden space-y-2.5 mb-5">
+            <div id="uploaded-kk-info" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emeraldPrimary flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+              <span>Kartu Keluarga (KK) Sudah Terunggah</span>
+            </div>
+            <div id="uploaded-pendukung-info" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emeraldPrimary flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+              <span>Berkas Pendukung Jalur / Akta Kelahiran Sudah Terunggah</span>
+            </div>
+          </div>
+
           <div id="upload-fields" class="space-y-5">
-            <div>
+            <div id="wrapper-file-kk">
               <label for="file_kk" class="form-label">Foto / Scan Kartu Keluarga (Opsional)</label>
               <input type="file" id="file_kk" accept=".jpg,.jpeg,.png,.pdf" class="file-input" />
               <p class="text-[11px] text-slate-500 mt-1">Maks. 2 MB (JPG, PNG, PDF).</p>
             </div>
-            <div>
+            <div id="wrapper-file-pendukung">
               <label for="file_berkas_pendukung" class="form-label">Berkas Pendukung Jalur / Akta Kelahiran (Opsional)</label>
               <input type="file" id="file_berkas_pendukung" accept=".jpg,.jpeg,.png,.pdf" class="file-input" />
               <p class="text-[11px] text-slate-500 mt-1">Akta Kelahiran, Sertifikat Prestasi, Raport, SKL Alumni, atau Surat Keterangan Miskin (Maks. 2 MB).</p>
             </div>
           </div>
 
-          <div class="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          <!-- Kotak Informasi Jika Seluruh Berkas Sudah Lengkap pada Mode Resume -->
+          <div id="all-docs-complete-box" class="hidden mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>Seluruh berkas yang diperlukan untuk pendaftaran ini sudah lengkap tersimpan di sistem.</span>
+            <a id="btn-goto-cek-status" href="cek-status.html" class="px-4 py-2.5 rounded-xl bg-emeraldPrimary hover:bg-emeraldDark text-white font-bold text-xs text-center shrink-0 transition">
+              Lihat Halaman Cek Status →
+            </a>
+          </div>
+
+          <div id="statement-box" class="mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
             <strong>Pernyataan:</strong> Saya menyatakan seluruh data yang dikirimkan adalah benar dan sah.
           </div>
         </div>
@@ -512,9 +544,9 @@
             </div>
           </div>
 
-          <!-- Tautan Pintasan Lanjut Step 4 (KHUSUS ALUMNI POTONGAN 50%) -->
+          <!-- Tautan Pintasan Lanjut Step 4 -->
           <div id="res-resume-box" class="hidden p-4 rounded-2xl bg-orange-50/80 border-2 border-orange-300 space-y-2 no-print">
-            <p class="text-xs font-extrabold text-orange-950">Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):</p>
+            <p id="res-resume-title" class="text-xs font-extrabold text-orange-950">Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):</p>
             <div class="flex flex-col sm:flex-row gap-2">
               <input type="text" id="res-resume-link" readonly class="form-input text-xs bg-white py-2 flex-1 border-orange-200" />
               <button type="button" onclick="salinTautanResume(this)" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold hover:bg-orange-700 transition shrink-0">
