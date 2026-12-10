@@ -5,9 +5,8 @@
  * Aturan Alur & Visual Status:
  * - Jalur Alumni Potongan 50%: Wajib Booking Seat min. Rp 1.000.000
  * - Jalur Non-Alumni 50%: Tanpa Booking Seat & langsung terverifikasi
- * - Oranye: Transaksi belum selesai / menunggu verifikasi Admin (perlu perhatian)
- * - Merah: Bukti transfer ditolak Admin (wajib upload ulang)
- * - Hijau: Resmi berstatus Calon Siswa (Terverifikasi)
+ * - Kotak upload bukti bayar otomatis disembunyikan setelah bukti TF terunggah (kecuali ditolak Admin)
+ * - Kotak upload berkas (KK / Berkas Pendukung) otomatis terkunci untuk file yang sudah terunggah
  */
 
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
@@ -109,6 +108,7 @@ const UNIT_DATA = {
 
 let currentStep = 1;
 let resumeRegId = null;
+let resumeRecord = null;
 
 const STEP_LABELS = {
   1: { text: 'Langkah 1 dari 4: Pilihan Jenjang, Program & Jalur', pct: '25%' },
@@ -292,7 +292,9 @@ async function handleCheckWaLookup() {
         const statusLower = String(rec.status || '').toLowerCase();
         const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
         const isRejected = statusLower.includes('ditolak');
-        const needsBookingUpload = Boolean(rec.is_alumni_booking) && !isVerified;
+        const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
+        const needsBookingUpload = isAlumni50 && (!rec.has_bukti_tf || isRejected);
+        const needsMissingDocs = !rec.has_kk || !rec.has_pendukung;
 
         let cardBorder = 'border-emerald-300 bg-surface';
         let badgeStyle = 'bg-emeraldPrimary text-white';
@@ -302,6 +304,45 @@ async function handleCheckWaLookup() {
         } else if (!isVerified) {
           cardBorder = 'border-2 border-orange-400 bg-orange-50/50';
           badgeStyle = 'bg-orange-500 text-white';
+        }
+
+        let actionHtml = `
+          <a
+            href="cek-status.html?reg=${encodeURIComponent(rec.no_reg)}"
+            class="px-4 py-2.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 text-xs font-bold transition shrink-0 text-center"
+          >
+            Lihat Detail Status →
+          </a>
+        `;
+
+        if (needsBookingUpload) {
+          actionHtml = `
+            <button
+              type="button"
+              onclick="loadResumeRegistration('${rec.no_reg}')"
+              class="px-4 py-2.5 rounded-xl ${isRejected ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-600 hover:bg-orange-700'} text-white text-xs font-extrabold shadow transition shrink-0"
+            >
+              ${isRejected ? 'Upload Ulang Bukti TF →' : 'Upload Bukti TF (Step 4) →'}
+            </button>
+          `;
+        } else if (needsMissingDocs) {
+          actionHtml = `
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="loadResumeRegistration('${rec.no_reg}')"
+                class="px-3.5 py-2 rounded-xl bg-amberAccent hover:bg-amberHover text-white text-xs font-bold shadow transition"
+              >
+                Lengkapi Berkas →
+              </button>
+              <a
+                href="cek-status.html?reg=${encodeURIComponent(rec.no_reg)}"
+                class="px-3.5 py-2 rounded-xl border border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 text-xs font-bold transition text-center"
+              >
+                Cek Status
+              </a>
+            </div>
+          `;
         }
 
         html += `
@@ -314,22 +355,7 @@ async function handleCheckWaLookup() {
               <p class="text-sm font-extrabold text-slate-900 mt-1">${rec.nama_masked} • ${rec.jenjang}</p>
               <p class="text-xs text-slate-600">Jalur: ${rec.jalur} • Estimasi: ${rec.estimasi}</p>
             </div>
-            ${needsBookingUpload ? `
-              <button
-                type="button"
-                onclick="loadResumeRegistration('${rec.no_reg}')"
-                class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shadow transition shrink-0"
-              >
-                Lanjutkan Upload Bukti TF (Step 4) →
-              </button>
-            ` : `
-              <a
-                href="cek-status.html?reg=${encodeURIComponent(rec.no_reg)}"
-                class="px-4 py-2.5 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 text-xs font-bold transition shrink-0 text-center"
-              >
-                Lihat Detail Status →
-              </a>
-            `}
+            ${actionHtml}
           </div>
         `;
       });
@@ -356,6 +382,7 @@ async function handleCheckWaLookup() {
 
 function startNewChildWithSameWa(waVal) {
   resumeRegId = null;
+  resumeRecord = null;
   document.getElementById('no_wa').value = waVal;
   document.getElementById('wa-lookup-card')?.classList.add('hidden');
   document.getElementById('registration-container')?.classList.remove('hidden');
@@ -373,28 +400,48 @@ async function loadResumeRegistration(noReg) {
     if (!data.success || !data.record) {
       showAlert('Data dengan ID ' + noReg + ' tidak ditemukan. Silakan isi pendaftaran baru.');
       resumeRegId = null;
+      resumeRecord = null;
       goToStep(1);
       return;
     }
 
     const rec = data.record;
     resumeRegId = rec.no_reg;
+    resumeRecord = rec;
 
     const statusLower = String(rec.status || '').toLowerCase();
     const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
     const isRejected = statusLower.includes('ditolak');
+    const isWaitingAdmin = statusLower.includes('verifikasi admin');
+    const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
 
     const banner = document.getElementById('resume-banner');
+    const statusNoteEl = document.getElementById('resume-status-note');
     banner.classList.remove('hidden');
+
     if (isVerified) {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold';
+      if (statusNoteEl) {
+        statusNoteEl.className = 'text-xs font-semibold text-emerald-900 leading-relaxed pt-1';
+        statusNoteEl.textContent = '✓ Alhamdulillah, ananda sudah resmi terverifikasi sebagai Calon Siswa dan kuota kursi telah dikunci.';
+      }
     } else if (isRejected) {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-red-50 border-2 border-red-500 space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold';
+      if (statusNoteEl) {
+        statusNoteEl.className = 'text-xs font-semibold text-red-900 leading-relaxed pt-1';
+        statusNoteEl.textContent = '✕ Bukti transfer sebelumnya perlu diperbaiki. Silakan unggah ulang foto/PDF bukti transfer di bawah ini.';
+      }
     } else {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-500 space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold';
+      if (statusNoteEl) {
+        statusNoteEl.className = 'text-xs font-semibold text-orange-950 leading-relaxed pt-1';
+        statusNoteEl.textContent = isWaitingAdmin
+          ? '⏳ Bukti transfer sudah diterima dan sedang dalam antrean verifikasi Admin SPMB. Anda tidak perlu mengunggah ulang bukti transfer.'
+          : '⚠ Kuota promo Alumni 50% belum dikunci. Silakan lakukan transfer Booking Seat (min. Rp 1.000.000) dan unggah buktinya di bawah.';
+      }
     }
 
     document.getElementById('resume-badge-reg').textContent = 'ID: ' + rec.no_reg;
@@ -408,14 +455,132 @@ async function loadResumeRegistration(noReg) {
       catBox.textContent = 'Catatan Admin: ' + rec.catatan_admin;
     }
 
-    configureStep4Mode(Boolean(rec.is_alumni_booking));
+    configureResumeStep4(rec);
     renderStep4Requirements(rec.jenjang, rec.jalur);
     goToStep(4);
-
-    document.getElementById('btn-save-draft')?.classList.add('hidden');
-    document.getElementById('btn-submit-text').textContent = 'Upload Bukti Transfer & Konfirmasi';
   } catch (err) {
     showAlert('Gagal memuat data pendaftaran. Periksa koneksi internet Anda.');
+  }
+}
+
+function configureResumeStep4(rec) {
+  const statusLower = String(rec.status || '').toLowerCase();
+  const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
+  const isRejected = statusLower.includes('ditolak');
+  const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
+
+  const titleEl = document.getElementById('step4-title');
+  const subEl = document.getElementById('step4-subtitle');
+  const rekBox = document.getElementById('booking-rekening-box');
+  const uploadBox = document.getElementById('booking-upload-box');
+  const uploadedInfoBox = document.getElementById('booking-uploaded-info');
+  const uploadedInfoIcon = document.getElementById('booking-uploaded-icon');
+  const uploadedInfoTitle = document.getElementById('booking-uploaded-title');
+  const uploadedInfoDesc = document.getElementById('booking-uploaded-desc');
+
+  const btnDraft = document.getElementById('btn-save-draft');
+  const btnSubmit = document.getElementById('btn-submit');
+  const btnSubmitText = document.getElementById('btn-submit-text');
+
+  // 1. Atur Bagian Bukti Transfer (Khusus Alumni 50%)
+  const needsBuktiTf = isAlumni50 && (!rec.has_bukti_tf || isRejected);
+
+  if (isAlumni50) {
+    if (needsBuktiTf) {
+      // Belum upload bukti TF atau ditolak -> Tampilkan rekening & kotak upload bukti TF
+      if (titleEl) titleEl.textContent = isRejected
+        ? '4. Upload Ulang Bukti Transfer Booking Seat'
+        : '4. Upload Bukti Transfer Booking Seat Alumni 50%';
+      if (subEl) {
+        subEl.innerHTML = 'Silakan transfer <strong>Booking Seat minimal Rp 1.000.000</strong> ke rekening resmi di bawah lalu unggah bukti transfernya untuk mengunci kuota promo 50%.';
+      }
+      rekBox?.classList.remove('hidden');
+      uploadBox?.classList.remove('hidden');
+      uploadedInfoBox?.classList.add('hidden');
+    } else {
+      // Bukti TF SUDAH DIUNGGAH & tidak ditolak -> Sembunyikan kotak upload bukti bayar & rekening!
+      if (titleEl) titleEl.textContent = '4. Status Pembayaran & Kelengkapan Berkas';
+      if (subEl) {
+        subEl.innerHTML = 'Bukti transfer Booking Seat Anda sudah tersimpan. Anda dapat memantau status verifikasi atau menyusulkan berkas administrasi yang belum diunggah.';
+      }
+      rekBox?.classList.add('hidden');
+      uploadBox?.classList.add('hidden');
+
+      if (uploadedInfoBox) {
+        uploadedInfoBox.classList.remove('hidden');
+        if (isVerified) {
+          uploadedInfoBox.className = 'p-4 sm:p-5 rounded-2xl border-2 border-emeraldPrimary bg-emerald-50 text-emerald-950 mb-5 flex items-start gap-3';
+          if (uploadedInfoIcon) {
+            uploadedInfoIcon.className = 'shrink-0 mt-0.5 text-emeraldPrimary';
+            uploadedInfoIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-6 h-6"></i>';
+          }
+          if (uploadedInfoTitle) uploadedInfoTitle.textContent = `✓ Bukti Transfer Booking Seat Terverifikasi (${rec.nominal_tf || 'Min. Rp 1.000.000'})`;
+          if (uploadedInfoDesc) uploadedInfoDesc.textContent = 'Pembayaran Booking Seat telah dikonfirmasi Admin SPMB dan otomatis menjadi pengurang total biaya daftar ulang.';
+        } else {
+          uploadedInfoBox.className = 'p-4 sm:p-5 rounded-2xl border-2 border-orange-400 bg-orange-50 text-orange-950 mb-5 flex items-start gap-3';
+          if (uploadedInfoIcon) {
+            uploadedInfoIcon.className = 'shrink-0 mt-0.5 text-orange-600';
+            uploadedInfoIcon.innerHTML = '<i data-lucide="clock" class="w-6 h-6"></i>';
+          }
+          if (uploadedInfoTitle) uploadedInfoTitle.textContent = `✓ Bukti Transfer Booking Seat Sudah Terunggah (${rec.nominal_tf || 'Min. Rp 1.000.000'})`;
+          if (uploadedInfoDesc) uploadedInfoDesc.textContent = 'Form upload bukti pembayaran telah dikunci karena file Anda sudah diterima dan sedang dalam antrean pengecekan mutasi oleh Admin SPMB.';
+        }
+      }
+    }
+  } else {
+    // Jalur Reguler / Non-Alumni 50%
+    if (titleEl) titleEl.textContent = '4. Status Pendaftaran & Kelengkapan Berkas';
+    if (subEl) {
+      subEl.innerHTML = 'Pendaftaran jalur ini <strong>GRATIS & tanpa Booking Seat</strong>. Jika ada berkas yang belum sempat diunggah saat mendaftar, Anda dapat menyusulkannya di bawah ini.';
+    }
+    rekBox?.classList.add('hidden');
+    uploadBox?.classList.add('hidden');
+    uploadedInfoBox?.classList.add('hidden');
+  }
+
+  // 2. Atur Bagian Berkas Administrasi (KK & Berkas Pendukung) -> Kunci yang sudah terunggah!
+  document.getElementById('wrapper-berkas-menyusul')?.classList.add('hidden');
+
+  const hasKk = Boolean(rec.has_kk);
+  const hasPendukung = Boolean(rec.has_pendukung);
+
+  const badgesContainer = document.getElementById('uploaded-docs-badges');
+  const kkBadge = document.getElementById('uploaded-kk-info');
+  const pendukungBadge = document.getElementById('uploaded-pendukung-info');
+  const kkInputWrap = document.getElementById('wrapper-file-kk');
+  const pendukungInputWrap = document.getElementById('wrapper-file-pendukung');
+
+  if (badgesContainer) badgesContainer.classList.toggle('hidden', !hasKk && !hasPendukung);
+  if (kkBadge) kkBadge.classList.toggle('hidden', !hasKk);
+  if (pendukungBadge) pendukungBadge.classList.toggle('hidden', !hasPendukung);
+
+  if (kkInputWrap) kkInputWrap.classList.toggle('hidden', hasKk);
+  if (pendukungInputWrap) pendukungInputWrap.classList.toggle('hidden', hasPendukung);
+
+  // 3. Atur Tombol Submit & Tautan Cek Status
+  btnDraft?.classList.add('hidden');
+  const hasMissingDocs = !hasKk || !hasPendukung;
+  const canUploadAnything = needsBuktiTf || hasMissingDocs;
+
+  const completeBox = document.getElementById('all-docs-complete-box');
+  const gotoStatusBtn = document.getElementById('btn-goto-cek-status');
+  if (gotoStatusBtn) gotoStatusBtn.href = `cek-status.html?reg=${encodeURIComponent(rec.no_reg)}`;
+
+  if (!canUploadAnything) {
+    // Semua berkas & bukti bayar sudah lengkap -> sembunyikan tombol submit & pernyataan!
+    btnSubmit?.classList.add('hidden');
+    document.getElementById('statement-box')?.classList.add('hidden');
+    completeBox?.classList.remove('hidden');
+  } else {
+    btnSubmit?.classList.remove('hidden');
+    document.getElementById('statement-box')?.classList.remove('hidden');
+    completeBox?.classList.add('hidden');
+
+    if (btnSubmitText) {
+      btnSubmitText.textContent = needsBuktiTf
+        ? (isRejected ? 'Upload Ulang Bukti Transfer' : 'Upload Bukti Transfer & Konfirmasi')
+        : 'Simpan Berkas Susulan';
+    }
   }
 }
 
@@ -425,7 +590,17 @@ function configureStep4Mode(isAlumni50) {
   const rekBox = document.getElementById('booking-rekening-box');
   const uploadBox = document.getElementById('booking-upload-box');
   const btnDraft = document.getElementById('btn-save-draft');
+  const btnSubmit = document.getElementById('btn-submit');
   const btnSubmitText = document.getElementById('btn-submit-text');
+
+  document.getElementById('booking-uploaded-info')?.classList.add('hidden');
+  document.getElementById('uploaded-docs-badges')?.classList.add('hidden');
+  document.getElementById('wrapper-berkas-menyusul')?.classList.remove('hidden');
+  document.getElementById('wrapper-file-kk')?.classList.remove('hidden');
+  document.getElementById('wrapper-file-pendukung')?.classList.remove('hidden');
+  document.getElementById('all-docs-complete-box')?.classList.add('hidden');
+  document.getElementById('statement-box')?.classList.remove('hidden');
+  btnSubmit?.classList.remove('hidden');
 
   if (isAlumni50) {
     if (titleEl) titleEl.textContent = '4. Bukti Transfer Booking Seat Alumni 50% & Berkas';
@@ -434,8 +609,8 @@ function configureStep4Mode(isAlumni50) {
     }
     rekBox?.classList.remove('hidden');
     uploadBox?.classList.remove('hidden');
-    if (!resumeRegId) btnDraft?.classList.remove('hidden');
-    if (btnSubmitText && !resumeRegId) btnSubmitText.textContent = 'Kirim Pendaftaran & Bukti TF';
+    btnDraft?.classList.remove('hidden');
+    if (btnSubmitText) btnSubmitText.textContent = 'Kirim Pendaftaran & Bukti TF';
   } else {
     if (titleEl) titleEl.textContent = '4. Kelengkapan Berkas & Kirim Formulir';
     if (subEl) {
@@ -626,16 +801,33 @@ function readFileAsBase64(fileInputId) {
 async function submitRegistration(isDraftSave) {
   hideAlert();
 
-  const selectedJalur = document.getElementById('jalur')?.value || '';
-  const isAlumni50 = Boolean(resumeRegId) || isAlumniBookingJalur(selectedJalur);
+  let isAlumni50 = false;
+  let needsBuktiTf = false;
 
-  if (isAlumni50) {
-    const fileBuktiInput = document.getElementById('file_bukti_tf');
-    const hasFileBukti = fileBuktiInput && fileBuktiInput.files && fileBuktiInput.files.length > 0;
+  if (resumeRegId && resumeRecord) {
+    isAlumni50 = Boolean(resumeRecord.is_alumni_booking) || isAlumniBookingJalur(resumeRecord.jalur);
+    const isRejected = String(resumeRecord.status || '').toLowerCase().includes('ditolak');
+    needsBuktiTf = isAlumni50 && (!resumeRecord.has_bukti_tf || isRejected);
+  } else {
+    const selectedJalur = document.getElementById('jalur')?.value || '';
+    isAlumni50 = isAlumniBookingJalur(selectedJalur);
+    needsBuktiTf = isAlumni50;
+  }
 
-    if (!isDraftSave && !hasFileBukti) {
-      showAlert('Silakan pilih file Bukti Transfer Booking Seat (min. Rp 1.000.000), atau tekan tombol "Simpan Sementara (Bayar Nanti)" jika belum melakukan transfer.');
-      fileBuktiInput.focus();
+  const fileBuktiInput = document.getElementById('file_bukti_tf');
+  const hasFileBukti = fileBuktiInput && fileBuktiInput.files && fileBuktiInput.files.length > 0;
+
+  if (needsBuktiTf && !isDraftSave && !hasFileBukti) {
+    showAlert('Silakan pilih file Bukti Transfer Booking Seat (min. Rp 1.000.000), atau tekan tombol "Simpan Sementara (Bayar Nanti)" jika belum melakukan transfer.');
+    fileBuktiInput?.focus();
+    return;
+  }
+
+  if (resumeRegId && !needsBuktiTf) {
+    const hasFileKk = document.getElementById('file_kk')?.files?.length > 0;
+    const hasFilePendukung = document.getElementById('file_berkas_pendukung')?.files?.length > 0;
+    if (!hasFileKk && !hasFilePendukung) {
+      showAlert('Silakan pilih file Kartu Keluarga atau Berkas Pendukung terlebih dahulu sebelum menyimpan.');
       return;
     }
   }
@@ -649,7 +841,7 @@ async function submitRegistration(isDraftSave) {
 
   try {
     const [fileBuktiTf, fileKk, filePendukung] = await Promise.all([
-      isAlumni50 ? readFileAsBase64('file_bukti_tf') : Promise.resolve(null),
+      needsBuktiTf ? readFileAsBase64('file_bukti_tf') : Promise.resolve(null),
       readFileAsBase64('file_kk'),
       readFileAsBase64('file_berkas_pendukung')
     ]);
@@ -658,9 +850,9 @@ async function submitRegistration(isDraftSave) {
 
     if (resumeRegId) {
       payload = {
-        action: 'uploadBuktiTf',
+        action: 'updateBerkas',
         no_reg: resumeRegId,
-        nominal_transfer: document.getElementById('nominal_transfer').value.trim() || 'Min. Rp 1.000.000',
+        nominal_transfer: needsBuktiTf ? (document.getElementById('nominal_transfer').value.trim() || 'Min. Rp 1.000.000') : '',
         file_bukti_tf: fileBuktiTf,
         file_kk: fileKk,
         file_berkas_pendukung: filePendukung
@@ -733,6 +925,7 @@ function renderSuccessCard(resData, isDraftSave) {
   const isAlumni50 = Boolean(resData.is_alumni_booking) || isAlumniBookingJalur(resData.jalur);
   const statusLower = String(resData.status || '').toLowerCase();
   const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
+  const hasMissingDocs = !resData.has_kk || !resData.has_pendukung;
 
   document.getElementById('res-no-reg').textContent = resData.no_reg;
   document.getElementById('res-nama').textContent = resData.nama_lengkap;
@@ -750,6 +943,7 @@ function renderSuccessCard(resData, isDraftSave) {
   const subheadlineEl = document.getElementById('res-subheadline');
   const statusBadgeEl = document.getElementById('res-status-badge');
   const resumeBox = document.getElementById('res-resume-box');
+  const resumeTitle = document.getElementById('res-resume-title');
   const resumeUrl = resData.resume_url || `${window.location.origin}${window.location.pathname}?reg=${encodeURIComponent(resData.no_reg)}`;
 
   if (isAlumni50 && isDraftSave) {
@@ -767,6 +961,7 @@ function renderSuccessCard(resData, isDraftSave) {
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-extrabold shadow-sm';
 
     resumeBox?.classList.remove('hidden');
+    if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):';
     document.getElementById('res-resume-link').value = resumeUrl;
   } else if (isAlumni50 && !isVerified) {
     // 2. BUKTI TF TERKIRIM TAPI BELUM DIVERIFIKASI ADMIN -> ORANYE
@@ -782,8 +977,13 @@ function renderSuccessCard(resData, isDraftSave) {
     subheadlineEl.textContent = 'Bukti transfer Booking Seat sudah diterima, namun ananda BELUM berstatus Calon Siswa sampai Admin SPMB memverifikasi mutasi rekening. Silakan konfirmasi via WhatsApp di bawah untuk mempercepat pengecekan.';
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold shadow-sm';
 
-    resumeBox?.classList.remove('hidden');
-    document.getElementById('res-resume-link').value = resumeUrl;
+    if (hasMissingDocs) {
+      resumeBox?.classList.remove('hidden');
+      if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Lengkapi Berkas Susulan (KK / Akta Kelahiran):';
+      document.getElementById('res-resume-link').value = resumeUrl;
+    } else {
+      resumeBox?.classList.add('hidden');
+    }
   } else {
     // 3. SUDAH TERVERIFIKASI / JALUR NON-ALUMNI 50% -> HIJAU
     receiptCard.className = 'bg-white rounded-3xl border-2 border-emeraldPrimary shadow-xl overflow-hidden';
@@ -798,7 +998,13 @@ function renderSuccessCard(resData, isDraftSave) {
     subheadlineEl.textContent = 'Ananda telah tercatat sebagai Calon Siswa SIT Al-Kautsar Mukomuko. Simpan ID Pendaftaran ini untuk informasi observasi dan daftar ulang.';
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold';
 
-    resumeBox?.classList.add('hidden');
+    if (hasMissingDocs) {
+      resumeBox?.classList.remove('hidden');
+      if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Susulkan Berkas (KK / Akta Kelahiran):';
+      document.getElementById('res-resume-link').value = resumeUrl;
+    } else {
+      resumeBox?.classList.add('hidden');
+    }
   }
 
   let waMsg;
@@ -934,8 +1140,9 @@ function renderStatusCards(records, searchedByRegId) {
     const isWaitingAdmin = statusLower.includes('verifikasi admin');
     const isRejected = statusLower.includes('ditolak');
     const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
+    const needsBookingUpload = isAlumni50 && (!rec.has_bukti_tf || isRejected);
+    const hasMissingDocs = !rec.has_kk || !rec.has_pendukung;
 
-    // Default: Pendaftar Sementara (Oranye)
     let cardBorderClass = 'border-2 border-orange-500 bg-orange-50/20';
     let badgeClass = 'bg-orange-600 text-white shadow-sm';
     let bannerClass = 'bg-orange-50 border-2 border-orange-500 text-orange-950';
@@ -974,6 +1181,27 @@ function renderStatusCards(records, searchedByRegId) {
 
     const displayName = searchedByRegId ? (rec.nama_lengkap || rec.nama_masked) : (rec.nama_masked || rec.nama_lengkap);
     const resumeHref = `daftar.html?reg=${encodeURIComponent(rec.no_reg)}`;
+
+    let bottomActionHtml = '';
+    if (needsBookingUpload) {
+      bottomActionHtml = `
+        <div class="pt-2">
+          <a href="${resumeHref}" class="w-full py-3.5 px-4 rounded-xl ${actionBtnClass} text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>${isRejected ? 'Upload Ulang Bukti Transfer (Langkah 4)' : 'Lanjutkan Upload Bukti Transfer Sekarang (Langkah 4)'}</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      `;
+    } else if (hasMissingDocs) {
+      bottomActionHtml = `
+        <div class="pt-2">
+          <a href="${resumeHref}" class="w-full py-3 px-4 rounded-xl border-2 border-emeraldPrimary text-emeraldPrimary hover:bg-emerald-50 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span>Lengkapi Berkas Susulan (KK / Akta Kelahiran)</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      `;
+    }
 
     html += `
       <div class="rounded-2xl ${cardBorderClass} p-5 space-y-4 shadow-sm">
@@ -1030,14 +1258,7 @@ function renderStatusCards(records, searchedByRegId) {
           </span>
         </div>
 
-        ${(!isVerified && isAlumni50) ? `
-          <div class="pt-2">
-            <a href="${resumeHref}" class="w-full py-3.5 px-4 rounded-xl ${actionBtnClass} text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
-              <span>${rec.has_bukti_tf ? 'Perbarui / Upload Ulang Bukti TF (Langkah 4)' : 'Lanjutkan Upload Bukti Transfer Sekarang (Langkah 4)'}</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </a>
-          </div>
-        ` : ''}
+        ${bottomActionHtml}
       </div>
     `;
   });
