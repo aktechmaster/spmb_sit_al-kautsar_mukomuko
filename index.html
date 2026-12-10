@@ -848,9 +848,9 @@
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-slate-900 text-slate-300 pt-14 pb-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-slate-800">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-10 border-b border-slate-800">
         <!-- Brand -->
-        <div class="space-y-3">
+        <div class="lg:col-span-4 space-y-3">
           <div class="flex items-center gap-3">
             <img
               src="assets/img/sitalkautsar.png"
@@ -868,7 +868,7 @@
         </div>
 
         <!-- Tautan Cepat -->
-        <div>
+        <div class="lg:col-span-3">
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Tautan Cepat</h4>
           <ul class="space-y-2.5 text-sm">
             <li><a href="index.html" class="hover:text-amber-400 transition">Beranda SPMB</a></li>
@@ -879,14 +879,28 @@
         </div>
 
         <!-- Kontak & Alamat -->
-        <div>
+        <div class="lg:col-span-5">
           <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Alamat &amp; Kontak Resmi</h4>
           <ul class="space-y-3 text-sm text-slate-400">
             <li class="flex items-start gap-2.5">
               <i data-lucide="map-pin" class="w-4 h-4 text-amber-400 shrink-0 mt-1"></i>
-              <span>Kabupaten Mukomuko, Provinsi Bengkulu</span>
+              <div class="space-y-2 text-xs sm:text-sm leading-relaxed">
+                <div>
+                  <span class="font-semibold text-slate-200 block">SMA IT Al-Kautsar:</span>
+                  <span>Jl. Danau Nibung, RT 5 / Dusun 2, Kab. Mukomuko</span>
+                </div>
+                <div>
+                  <span class="font-semibold text-slate-200 block">PAUD IT Al-Kautsar 1:</span>
+                  <span>RT 4 Danau Nibung, Kel. Bandar Ratu, Kec. Kota Mukomuko</span>
+                </div>
+                <div>
+                  <span class="font-semibold text-slate-200 block">SMP IT, SD IT &amp; PAUD IT Al-Kautsar 2:</span>
+                  <span>Jl. Kuku Besi, Suka Rame, Desa Pasar Sebelah, Kec. Kota Mukomuko</span>
+                </div>
+                <span class="block text-xs text-slate-500 pt-0.5">Kabupaten Mukomuko, Provinsi Bengkulu</span>
+              </div>
             </li>
-            <li class="flex items-start gap-2.5">
+            <li class="flex items-start gap-2.5 pt-1">
               <i data-lucide="phone" class="w-4 h-4 text-amber-400 shrink-0 mt-1"></i>
               <button
                 type="button"
