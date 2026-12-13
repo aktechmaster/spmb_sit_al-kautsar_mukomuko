@@ -1041,10 +1041,115 @@ function renderSuccessCard(resData, isDraftSave) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
 
-  // Otomatis membuka WhatsApp setelah 1,5 detik agar kartu bukti sempat tampil lebih dulu
+  // Munculkan pop-up pengingat sopan di sudut kanan bawah & sorot tombol konfirmasi
   setTimeout(() => {
-    window.location.href = waUrl;
-  }, 1500);
+    showAdminConfirmPopup(unitAdmin, waUrl);
+  }, 550);
+}
+
+function showAdminConfirmPopup(unitAdmin, waUrl) {
+  // Suntikkan animasi CSS halus sekali saja
+  if (!document.getElementById('spmb-confirm-popup-style')) {
+    const styleEl = document.createElement('style');
+    styleEl.id = 'spmb-confirm-popup-style';
+    styleEl.textContent = `
+      @keyframes spmbPopupSlideUp {
+        from { opacity: 0; transform: translateY(18px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes spmbSoftRingPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+        50% { box-shadow: 0 0 0 8px rgba(5, 150, 105, 0); }
+      }
+      @keyframes spmbPointBob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(4px); }
+      }
+      .spmb-popup-enter {
+        animation: spmbPopupSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .spmb-btn-highlight {
+        position: relative;
+        animation: spmbSoftRingPulse 2.2s infinite;
+      }
+      .spmb-point-bob {
+        animation: spmbPointBob 1.3s ease-in-out infinite;
+      }
+    `;
+    document.head.appendChild(styleEl);
+  }
+
+  // Sorot lembut tombol Konfirmasi ke Admin di bagian kanan bawah kartu bukti
+  const btnWaConfirm = document.getElementById('btn-wa-confirm');
+  if (btnWaConfirm) {
+    btnWaConfirm.classList.add('spmb-btn-highlight', 'ring-2', 'ring-amber-400', 'ring-offset-2');
+    if (!document.getElementById('btn-wa-pointer-badge')) {
+      const pointerBadge = document.createElement('span');
+      pointerBadge.id = 'btn-wa-pointer-badge';
+      pointerBadge.className = 'spmb-point-bob absolute -top-3.5 right-3 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-extrabold shadow-md tracking-wide pointer-events-none';
+      pointerBadge.textContent = '👇 Klik Konfirmasi di Sini';
+      btnWaConfirm.appendChild(pointerBadge);
+    }
+  }
+
+  // Hapus pop-up lama jika ada
+  document.getElementById('spmb-wa-reminder-popup')?.remove();
+
+  const popup = document.createElement('div');
+  popup.id = 'spmb-wa-reminder-popup';
+  popup.setAttribute('role', 'status');
+  popup.className = 'spmb-popup-enter fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[375px] z-50 bg-white rounded-2xl border border-emerald-200 shadow-2xl p-4 sm:p-5';
+  popup.innerHTML = `
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+        <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold uppercase tracking-wide">
+            Langkah Terakhir (Wajib)
+          </span>
+          <button type="button" onclick="closeAdminConfirmPopup()" aria-label="Tutup pemberitahuan"
+            class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <h4 class="text-sm font-extrabold text-slate-900 mt-1.5 leading-snug">
+          Mohon Konfirmasi ke ${unitAdmin.label}
+        </h4>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+          Assalamu'alaikum Ayah/Bunda, agar data pendaftaran ananda segera diverifikasi panitia, silakan tekan tombol <strong class="text-emerald-700">Konfirmasi ke ${unitAdmin.label}</strong> di bagian kanan bawah.
+        </p>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button type="button" onclick="focusWaConfirmButton()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
+            <span>Tunjuk Tombolnya</span>
+            <span class="spmb-point-bob inline-block">↘</span>
+          </button>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="closeAdminConfirmPopup()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm transition">
+            <span>Chat Admin Sekarang</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(popup);
+  if (window.lucide) lucide.createIcons();
+}
+
+function focusWaConfirmButton() {
+  const btnWaConfirm = document.getElementById('btn-wa-confirm');
+  if (btnWaConfirm) {
+    btnWaConfirm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    btnWaConfirm.focus({ preventScroll: true });
+  }
+}
+
+function closeAdminConfirmPopup() {
+  document.getElementById('spmb-wa-reminder-popup')?.remove();
 }
 
 function showAlert(msg) {
