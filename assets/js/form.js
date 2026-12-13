@@ -1020,32 +1020,24 @@ function renderSuccessCard(resData, isDraftSave) {
 
   let waMsg;
   if (isAlumni50 && isDraftSave) {
-    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyimpan pendaftaran sementara Jalur Alumni 50%:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• No. WA Ortu: *${resData.no_wa}*\n\nLink lanjut upload bukti transfer:\n${resumeUrl}`;
+    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyimpan pendaftaran sementara Jalur Alumni 50%:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n\nLink lanjut upload bukti transfer:\n${resumeUrl}`;
   } else if (isAlumni50) {
-    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah mengunggah bukti transfer Booking Seat Jalur Alumni 50%:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• No. WA Ortu: *${resData.no_wa}*\n\nMohon dibantu verifikasi menjadi Calon Siswa. Terima kasih.`;
+    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah mengunggah bukti transfer Booking Seat Jalur Alumni 50%:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n\nMohon dibantu verifikasi menjadi Calon Siswa. Terima kasih.`;
   } else {
-    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyelesaikan pendaftaran murid baru:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• Jalur: *${resData.jalur}*\n• No. WA Ortu: *${resData.no_wa}*\n\nMohon informasi jadwal observasi dan langkah selanjutnya. Terima kasih.`;
+    waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyelesaikan pendaftaran murid baru:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• Jalur: *${resData.jalur}*\n\nMohon informasi jadwal observasi dan langkah selanjutnya. Terima kasih.`;
   }
 
   const unitAdmin = (window.SPMB_ADMINS && window.SPMB_ADMINS[resData.jenjang]) || {
     label: 'Admin SPMB',
     phone: '6282281226345'
   };
-  const waUrl = `https://wa.me/${unitAdmin.phone}?text=${encodeURIComponent(waMsg)}`;
-
-  const btnWaConfirm = document.getElementById('btn-wa-confirm');
-  if (btnWaConfirm) btnWaConfirm.href = waUrl;
-
+  document.getElementById('btn-wa-confirm').href = `https://wa.me/${unitAdmin.phone}?text=${encodeURIComponent(waMsg)}`;
   const waBtnText = document.getElementById('btn-wa-confirm-text');
   if (waBtnText) waBtnText.textContent = `Konfirmasi ke ${unitAdmin.label}`;
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
-
-  // Otomatis mengarahkan ke WhatsApp setelah 1,5 detik agar bukti registrasi sempat tampil
-  setTimeout(() => {
-    window.location.href = waUrl;
-  }, 1500);
+}
 
 function showAlert(msg) {
   const box = document.getElementById('form-alert');
