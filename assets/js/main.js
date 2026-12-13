@@ -1,7 +1,7 @@
 /**
  * SIT AL-KAUTSAR MUKOMUKO - SPMB 2027/2028
  * Pusat Data Pembiayaan, Jalur, Persyaratan, Kontak Admin,
- * dan Interaktivitas UI Global (termasuk Eksplorasi Biaya Interaktif).
+ * dan Interaktivitas UI Global (termasuk Eksplorasi Biaya & Sapaan Mengambang).
  */
 
 window.SPMB_ADMINS = {
@@ -469,6 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof lucide !== "undefined") {
     lucide.createIcons();
   }
+  // Mobile Navigation Toggle
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   if (mobileMenuBtn && mobileMenu) {
@@ -481,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+  // FAQ Accordion
   const faqTriggers = document.querySelectorAll(".faq-trigger");
   faqTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
@@ -498,7 +500,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+  // Render Floating WA Modal & Balon Sapaan Mengambang
   renderWaAdminList();
+  initFloatingWaGreeting();
+
+  // Inisialisasi Eksplorasi Biaya Interaktif di index.html
   if (document.getElementById("cost-explorer")) {
     initCostExplorer();
   }
@@ -774,7 +780,7 @@ function initCostExplorer() {
 }
 
 // =========================================================================
-// FLOATING WHATSAPP MODAL
+// FLOATING WHATSAPP MODAL & BALON SAPAAN MENGAMBANG
 // =========================================================================
 function renderWaAdminList() {
   const container = document.getElementById("wa-admin-list");
@@ -799,17 +805,103 @@ function renderWaAdminList() {
     .join("");
 }
 
+function initFloatingWaGreeting() {
+  const waModal = document.getElementById("wa-modal");
+  if (!waModal || !waModal.parentElement) return;
+
+  if (!document.getElementById("wa-floating-greeting-style")) {
+    const styleEl = document.createElement("style");
+    styleEl.id = "wa-floating-greeting-style";
+    styleEl.textContent = `
+      @keyframes waGentleFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes waGreetingAppear {
+        from { opacity: 0; transform: translateY(10px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0px) scale(1); }
+      }
+      .wa-greeting-bubble {
+        animation: waGreetingAppear 0.5s ease-out forwards, waGentleFloat 3.4s ease-in-out 0.5s infinite;
+      }
+      .wa-greeting-bubble:hover {
+        animation-play-state: paused;
+      }
+    `;
+    document.head.appendChild(styleEl);
+  }
+
+  if (document.getElementById("wa-greeting-bubble")) return;
+
+  const bubble = document.createElement("div");
+  bubble.id = "wa-greeting-bubble";
+  bubble.className = "wa-greeting-bubble relative ml-auto mb-3.5 w-64 sm:w-72 bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl p-3.5 shadow-xl shadow-emerald-950/10 cursor-pointer group transition hover:border-emerald-400";
+  bubble.setAttribute("role", "button");
+  bubble.setAttribute("tabindex", "0");
+  bubble.setAttribute("aria-label", "Buka bantuan WhatsApp Admin SPMB");
+
+  bubble.innerHTML = `
+    <button type="button" id="wa-greeting-close" aria-label="Tutup sapaan"
+      class="absolute top-2 right-2 w-5 h-5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold transition">
+      &times;
+    </button>
+    <div class="flex items-start gap-2.5 pr-4">
+      <span class="relative flex h-2.5 w-2.5 mt-1.5 shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+      </span>
+      <div>
+        <p class="text-[11px] font-extrabold text-emeraldPrimary tracking-wide">
+          Assalamu'alaikum Ayah/Bunda
+        </p>
+        <p class="text-xs text-slate-600 leading-relaxed mt-0.5">
+          Jangan sungkan menghubungi kami. Tim kami <strong class="text-slate-800 font-semibold">siap membantu</strong> informasi pendaftaran.
+        </p>
+      </div>
+    </div>
+    <!-- Ekor balon menunjuk ke tombol Bantuan Admin -->
+    <div class="w-3 h-3 bg-white border-r border-b border-emerald-200 rotate-45 absolute -bottom-1.5 right-6 group-hover:border-emerald-400 transition"></div>
+  `;
+
+  bubble.addEventListener("click", (e) => {
+    if (e.target && e.target.id === "wa-greeting-close") {
+      e.stopPropagation();
+      bubble.remove();
+      return;
+    }
+    openWaModal();
+  });
+
+  bubble.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openWaModal();
+    }
+  });
+
+  waModal.insertAdjacentElement("afterend", bubble);
+}
+
 function toggleWaModal() {
   const modal = document.getElementById("wa-modal");
+  const bubble = document.getElementById("wa-greeting-bubble");
   if (modal) {
+    const willOpen = modal.classList.contains("hidden");
     modal.classList.toggle("hidden");
+    if (bubble) {
+      bubble.classList.toggle("hidden", willOpen);
+    }
   }
 }
 
 function openWaModal() {
   const modal = document.getElementById("wa-modal");
+  const bubble = document.getElementById("wa-greeting-bubble");
   if (modal) {
     modal.classList.remove("hidden");
+  }
+  if (bubble) {
+    bubble.classList.add("hidden");
   }
 }
 
