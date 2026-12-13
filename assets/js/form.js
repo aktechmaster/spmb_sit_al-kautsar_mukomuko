@@ -67,10 +67,10 @@ const UNIT_DATA = {
     kuota: 96,
     hasProgram: true,
     jalur: [
-      { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Full Day mulai Rp 8.110.000 • Boarding mulai Rp 8.860.000.', estPutra: 'Rp 8.110.000 (FD) / Rp 8.860.000 (BD)', estPutri: 'Rp 8.590.000 (FD) / Rp 9.340.000 (BD)' },
-      { id: 'Alumni SDIT (50%)', label: 'Jalur Alumni SDIT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang khusus Alumni SDIT Al-Kautsar (2–31 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Mulai Rp 4.055.000', estPutri: 'Mulai Rp 4.295.000' },
-      { id: 'Prestasi Akademik / Tahfizh', label: 'Jalur Prestasi (Piagam / Tahfizh)', info: 'Bebas Uang Bangunan Rp 2.000.000. Lampirkan piagam kejuaraan kabupaten/provinsi atau sertifikat tahfizh minimal 1 juz.', estPutra: 'Mulai Rp 6.110.000', estPutri: 'Mulai Rp 6.590.000' },
-      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik (SIT Al-Kautsar)', info: 'Potongan 50% Dana Bangunan sebesar Rp 1.000.000 dengan melampirkan fotokopi KK.', estPutra: 'Mulai Rp 7.110.000', estPutri: 'Mulai Rp 7.590.000' },
+      { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Full Day mulai Rp 8.310.000 • Boarding mulai Rp 8.860.000.', estPutra: 'Rp 8.310.000 (FD) / Rp 8.860.000 (BD)', estPutri: 'Rp 8.790.000 (FD) / Rp 9.340.000 (BD)' },
+      { id: 'Alumni SDIT (50%)', label: 'Jalur Alumni SDIT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang khusus Alumni SDIT Al-Kautsar (2–31 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Mulai Rp 4.155.000', estPutri: 'Mulai Rp 4.395.000' },
+      { id: 'Prestasi Akademik / Tahfizh', label: 'Jalur Prestasi (Piagam / Tahfizh)', info: 'Bebas Uang Bangunan Rp 2.000.000. Lampirkan piagam kejuaraan kabupaten/provinsi atau sertifikat tahfizh minimal 1 juz.', estPutra: 'Mulai Rp 6.310.000', estPutri: 'Mulai Rp 6.790.000' },
+      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik (SIT Al-Kautsar)', info: 'Potongan 50% Dana Bangunan sebesar Rp 1.000.000 dengan melampirkan fotokopi KK.', estPutra: 'Mulai Rp 7.310.000', estPutri: 'Mulai Rp 7.790.000' },
       { id: 'Beasiswa Yatim / Dhuafa', label: 'Jalur Afirmasi / Beasiswa Yatim Piatu & Dhuafa', info: 'Keringanan Rp 3.500.000 (Afirmasi) hingga Beasiswa 100% (Yatim Piatu) sesuai hasil survei & verifikasi.', estPutra: 'Sesuai Verifikasi Beasiswa', estPutri: 'Sesuai Verifikasi Beasiswa' }
     ],
     syarat: [
