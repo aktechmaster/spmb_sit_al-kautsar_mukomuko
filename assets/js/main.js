@@ -4,8 +4,6 @@
  * dan Interaktivitas UI Global (termasuk Eksplorasi Biaya Interaktif).
  */
 
-// Pusat nomor WhatsApp Admin tiap jenjang (format internasional tanpa tanda +)
-// Perbarui nomor placeholder saat nomor resmi masing-masing unit siap.
 window.SPMB_ADMINS = {
   "PAUD IT 1": { label: "Admin PAUD IT 1", phone: "6285213873794" },
   "PAUD IT 2": { label: "Admin PAUD IT 2", phone: "6285184308294" },
@@ -15,8 +13,8 @@ window.SPMB_ADMINS = {
 };
 
 // =========================================================================
-// DATA FINAL SPMB TP. 2027/2028 (TERVERIFIKASI)
-// Biaya Formulir / Pendaftaran: GRATIS (Rp 0) untuk seluruh unit.
+// DATA FINAL SPMB TP. 2027/2028
+// Total biaya dihitung otomatis dari penjumlahan komponen (kecuali opsional).
 // =========================================================================
 window.SPMB_DATA = {
   "PAUD IT 1": {
@@ -38,8 +36,7 @@ window.SPMB_DATA = {
           { name: "Uang Kegiatan / Tahun", putra: 250000, putri: 250000 },
           { name: "Pengembangan Yayasan", putra: 150000, putri: 150000 },
           { name: "Perlengkapan", putra: 120000, putri: 120000 }
-        ],
-        total: { putra: 2740000, putri: 2775000 }
+        ]
       }
     },
     jalur: [
@@ -61,7 +58,6 @@ window.SPMB_DATA = {
     ],
     mapColor: null
   },
-
   "PAUD IT 2": {
     key: "PAUD IT 2",
     nama: "PAUD IT Al-Kautsar 2 Mukomuko",
@@ -81,8 +77,7 @@ window.SPMB_DATA = {
           { name: "Uang Kegiatan / Tahun", putra: 250000, putri: 250000 },
           { name: "Pengembangan Yayasan", putra: 150000, putri: 150000 },
           { name: "Perlengkapan", putra: 120000, putri: 120000 }
-        ],
-        total: { putra: 2720000, putri: 2755000 }
+        ]
       }
     },
     jalur: [
@@ -104,7 +99,6 @@ window.SPMB_DATA = {
     ],
     mapColor: null
   },
-
   "SD IT": {
     key: "SD IT",
     nama: "SDIT Al-Kautsar Mukomuko",
@@ -130,8 +124,7 @@ window.SPMB_DATA = {
             putra: 1800000,
             putri: 1850000
           }
-        ],
-        total: { putra: 6950000, putri: 7000000 }
+        ]
       }
     },
     jalur: [
@@ -175,7 +168,6 @@ window.SPMB_DATA = {
       putri: "Map plastik berlubang warna HIJAU"
     }
   },
-
   "SMP IT": {
     key: "SMP IT",
     nama: "SMPIT Al-Kautsar Mukomuko",
@@ -196,8 +188,7 @@ window.SPMB_DATA = {
           { name: "Perlengkapan", putra: 460000, putri: 460000 },
           { name: "Pengembangan Institusi Yayasan", putra: 300000, putri: 300000 },
           { name: "Seragam (5 Stel Lengkap)", putra: 1790000, putri: 2270000 }
-        ],
-        total: { putra: 8110000, putri: 8590000 }
+        ]
       },
       boarding: {
         label: "Boarding (Asrama)",
@@ -212,8 +203,7 @@ window.SPMB_DATA = {
           { name: "Seragam (5 Stel Lengkap)", putra: 1790000, putri: 2270000 },
           { name: "Kasur (*3 Pilihan — opsional, belum masuk total)", putra: 0, putri: 0, optional: true },
           { name: "Lemari (*4 Pilihan — opsional, belum masuk total)", putra: 0, putri: 0, optional: true }
-        ],
-        total: { putra: 8860000, putri: 9340000 }
+        ]
       }
     },
     jalur: [
@@ -280,7 +270,6 @@ window.SPMB_DATA = {
     ],
     mapColor: null
   },
-
   "SMA IT": {
     key: "SMA IT",
     nama: "SMAIT Al-Kautsar Mukomuko",
@@ -309,8 +298,7 @@ window.SPMB_DATA = {
             putri: 2200000,
             cicil6Bln: true
           }
-        ],
-        total: { putra: 8700000, putri: 8900000 }
+        ]
       },
       boarding: {
         label: "Boarding (Asrama)",
@@ -333,8 +321,7 @@ window.SPMB_DATA = {
             putri: 2200000,
             cicil6Bln: true
           }
-        ],
-        total: { putra: 10300000, putri: 10500000 }
+        ]
       }
     },
     jalur: [
@@ -420,27 +407,33 @@ window.SPMB_DATA = {
 };
 
 // =========================================================================
-// UTILITAS FORMAT & KALKULASI BIAYA
+// UTILITAS FORMAT & KALKULASI BIAYA OTOMATIS
 // =========================================================================
 window.SPMB_UTILS = {
   formatRupiah(amount) {
     return "Rp " + Number(amount || 0).toLocaleString("id-ID");
   },
-
+  getProgramTotal(program, genderKey) {
+    if (!program) return 0;
+    if (Array.isArray(program.components) && program.components.length > 0) {
+      return program.components.reduce((sum, item) => {
+        if (item.optional) return sum;
+        return sum + Number(item[genderKey] || 0);
+      }, 0);
+    }
+    return Number((program.total && program.total[genderKey]) || 0);
+  },
   calculateEstimate(unitKey, programKey, jalurId, gender) {
     const unit = window.SPMB_DATA[unitKey];
     if (!unit) return null;
-
     const progKey = unit.programs[programKey] ? programKey : unit.defaultProgram;
     const program = unit.programs[progKey];
     const jalur = unit.jalur.find((j) => j.id === jalurId) || unit.jalur[0];
     const gKey = gender === "Perempuan" || gender === "putri" ? "putri" : "putra";
-
-    const baseTotal = program.total[gKey];
+    const baseTotal = this.getProgramTotal(program, gKey);
     let discountAmount = 0;
     let finalTotal = baseTotal;
     let discountLabel = "";
-
     if (jalur.discountType === "percent_total") {
       discountAmount = Math.round((baseTotal * jalur.discountValue) / 100);
       finalTotal = Math.max(0, baseTotal - discountAmount);
@@ -454,7 +447,6 @@ window.SPMB_UTILS = {
       finalTotal = Math.max(0, baseTotal - discountAmount);
       discountLabel = `Cashback ${this.formatRupiah(discountAmount)} saat pelunasan`;
     }
-
     return {
       unit,
       programKey: progKey,
@@ -477,24 +469,18 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof lucide !== "undefined") {
     lucide.createIcons();
   }
-
-  // Mobile Navigation Toggle
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
-
   if (mobileMenuBtn && mobileMenu) {
     mobileMenuBtn.addEventListener("click", () => {
       mobileMenu.classList.toggle("hidden");
     });
-
     document.querySelectorAll(".mobile-nav-link").forEach((link) => {
       link.addEventListener("click", () => {
         mobileMenu.classList.add("hidden");
       });
     });
   }
-
-  // FAQ Accordion
   const faqTriggers = document.querySelectorAll(".faq-trigger");
   faqTriggers.forEach((trigger) => {
     trigger.addEventListener("click", () => {
@@ -502,23 +488,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const content = parent.querySelector(".faq-content");
       const icon = parent.querySelector(".faq-icon");
       const isOpen = !content.classList.contains("hidden");
-
       document.querySelectorAll(".faq-item").forEach((item) => {
         item.querySelector(".faq-content").classList.add("hidden");
         item.querySelector(".faq-icon").classList.remove("rotate-180");
       });
-
       if (!isOpen) {
         content.classList.remove("hidden");
         icon.classList.add("rotate-180");
       }
     });
   });
-
-  // Render Floating WA Modal
   renderWaAdminList();
-
-  // Inisialisasi Eksplorasi Biaya Interaktif di index.html
   if (document.getElementById("cost-explorer")) {
     initCostExplorer();
   }
@@ -540,7 +520,6 @@ function initCostExplorer() {
   const unitHeadingEl = document.getElementById("cost-unit-heading");
   const unitQuotaEl = document.getElementById("cost-unit-quota");
   const ctaLinkEl = document.getElementById("cost-cta-daftar");
-
   const state = {
     unitKey: "SD IT",
     programKey: "reguler",
@@ -564,7 +543,6 @@ function initCostExplorer() {
         `;
       })
       .join("");
-
     tabsContainer.querySelectorAll("[data-unit-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.unitKey = btn.dataset.unitTab;
@@ -583,7 +561,6 @@ function initCostExplorer() {
       programToggleWrap.innerHTML = "";
       return;
     }
-
     programToggleWrap.classList.remove("hidden");
     programToggleWrap.innerHTML = Object.entries(unit.programs)
       .map(([pKey, pVal]) => {
@@ -600,7 +577,6 @@ function initCostExplorer() {
         `;
       })
       .join("");
-
     programToggleWrap.querySelectorAll("[data-program-btn]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.programKey = btn.dataset.programBtn;
@@ -642,15 +618,12 @@ function initCostExplorer() {
       state.gender
     );
     if (!calc) return;
-
     const { unit, program, jalur, genderKey, baseTotal, discountAmount, finalTotal, discountLabel, minDaftarUlang } = calc;
-
     unitHeadingEl.textContent = unit.hasProgram
       ? `${unit.nama} — Program ${program.label}`
       : unit.nama;
     unitQuotaEl.textContent = unit.quotaNote;
 
-    // Render tabel komponen biaya
     tableBody.innerHTML = program.components
       .map((item, idx) => {
         const valPutra = item.optional ? "Pilihan (Opsional)" : window.SPMB_UTILS.formatRupiah(item.putra);
@@ -678,16 +651,17 @@ function initCostExplorer() {
       })
       .join("");
 
-    // Render baris total normal di tabel
+    const totalPutra = window.SPMB_UTILS.getProgramTotal(program, "putra");
+    const totalPutri = window.SPMB_UTILS.getProgramTotal(program, "putri");
+
     tableBody.innerHTML += `
       <tr class="bg-slate-100/90 font-extrabold text-slate-900 border-t-2 border-slate-300">
         <td colspan="2" class="px-4 py-3.5 text-xs sm:text-sm uppercase tracking-wide">Total Biaya Daftar Ulang (Normal)</td>
-        <td class="px-4 py-3.5 text-right text-xs sm:text-sm whitespace-nowrap">${window.SPMB_UTILS.formatRupiah(program.total.putra)}</td>
-        <td class="px-4 py-3.5 text-right text-xs sm:text-sm whitespace-nowrap">${window.SPMB_UTILS.formatRupiah(program.total.putri)}</td>
+        <td class="px-4 py-3.5 text-right text-xs sm:text-sm whitespace-nowrap">${window.SPMB_UTILS.formatRupiah(totalPutra)}</td>
+        <td class="px-4 py-3.5 text-right text-xs sm:text-sm whitespace-nowrap">${window.SPMB_UTILS.formatRupiah(totalPutri)}</td>
       </tr>
     `;
 
-    // Render Info Jalur
     jalurInfoBox.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
         <span class="text-xs font-extrabold text-slate-900">${jalur.label}</span>
@@ -702,7 +676,6 @@ function initCostExplorer() {
       }
     `;
 
-    // Render Ringkasan Estimasi Akhir
     const isCashback = jalur.discountType === "cashback";
     const smaExtra =
       unit.key === "SMA IT"
@@ -746,7 +719,6 @@ function initCostExplorer() {
       ${smaExtra}
     `;
 
-    // Render Persyaratan Berkas
     reqListEl.innerHTML = unit.requirements
       .map(
         (req) => `
@@ -769,7 +741,6 @@ function initCostExplorer() {
       mapInfoEl.classList.add("hidden");
     }
 
-    // Update tombol CTA ke halaman daftar dengan pre-fill jenjang, program, dan jalur
     const params = new URLSearchParams({
       jenjang: state.unitKey,
       program: state.programKey,
@@ -808,11 +779,9 @@ function initCostExplorer() {
 function renderWaAdminList() {
   const container = document.getElementById("wa-admin-list");
   if (!container) return;
-
   const defaultText = encodeURIComponent(
     "Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko, saya ingin bertanya mengenai pendaftaran TA 2027/2028."
   );
-
   container.innerHTML = Object.entries(window.SPMB_ADMINS)
     .map(([jenjang, info]) => {
       const url = `https://wa.me/${info.phone}?text=${defaultText}`;
@@ -844,32 +813,26 @@ function openWaModal() {
   }
 }
 
-
 // ==================== SINKRONISASI KUOTA REAL-TIME (ANTI-CACHE) ====================
 const SPMB_QUOTA_API = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
 
 async function syncLiveQuotas() {
   const badges = document.querySelectorAll('[data-kuota-badge]');
   if (!badges.length) return;
-
   try {
     const res = await fetch(`${SPMB_QUOTA_API}?action=getQuotas&t=${Date.now()}`, {
       cache: 'no-store'
     });
     const data = await res.json();
     if (!data.success || !data.quotas) return;
-
     window.LIVE_SPMB_QUOTAS = data.quotas;
-
     badges.forEach((badge) => {
       const unit = badge.getAttribute('data-kuota-badge');
       const info = data.quotas[unit];
       if (!info || typeof info.sisa !== 'number') return;
-
       if (info.sisa <= 0) {
         badge.textContent = 'Kuota Penuh';
         badge.className = 'px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold';
-
         const btn = document.querySelector(`[data-kuota-btn="${unit}"]`);
         if (btn) {
           btn.removeAttribute('href');
