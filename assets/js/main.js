@@ -189,7 +189,7 @@ window.SPMB_DATA = {
         label: "Full Day",
         components: [
           { name: "SPP", putra: 300000, putri: 300000 },
-          { name: "Pengembangan Pembangunan (*1)", putra: 2000000, putri: 2000000 },
+          { name: "Pengembangan Pembangunan (*1)", putra: 2200000, putri: 2200000 },
           { name: "Meubeler", putra: 1000000, putri: 1000000 },
           { name: "Buku (*2)", putra: 1760000, putri: 1760000 },
           { name: "Kegiatan 1 Tahun", putra: 500000, putri: 500000 },
