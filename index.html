@@ -500,7 +500,7 @@
     </div>
   </section>
 
-  <!-- ==================== ALUR PENDAFTARAN & VIDEO PANDUAN ==================== -->
+  <!-- ==================== ALUR PENDAFTARAN & GAMBAR ALUR ==================== -->
   <section id="alur-biaya" class="py-16 lg:py-24 bg-white border-y border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid lg:grid-cols-12 gap-12 items-center">
@@ -550,28 +550,42 @@
             </div>
           </div>
         </div>
-        <!-- Video Panduan Embed -->
+
+        <!-- Gambar Alur Pendaftaran (Pengganti Video YouTube) -->
         <div class="lg:col-span-5">
           <div class="bg-slate-900 rounded-3xl p-3 shadow-xl border border-slate-800">
-            <div class="aspect-video rounded-2xl overflow-hidden bg-slate-800 relative">
-              <!-- Ganti URL embed YouTube di bawah dengan video tutorial resmi sekolah -->
-              <iframe
-                class="w-full h-full"
-                src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
-                title="Video Panduan Pendaftaran SPMB SIT AL-KAUTSAR MUKOMUKO"
-                frameborder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen>
-              </iframe>
+            <div
+              onclick="bukaModalAlur()"
+              class="rounded-2xl overflow-hidden bg-white relative group cursor-pointer"
+              title="Klik untuk memperbesar gambar alur"
+            >
+              <img
+                id="img-alur-preview"
+                src="assets/img/alur-pendafaran.png"
+                onerror="this.onerror=null; this.src='alur-pendafaran.png';"
+                alt="Alur Pendaftaran SPMB SIT AL-KAUTSAR MUKOMUKO"
+                class="w-full h-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              >
+              <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/25 transition flex items-center justify-center">
+                <span class="opacity-0 group-hover:opacity-100 transition px-3.5 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-lg flex items-center gap-1.5">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Perbesar Gambar</span>
+                </span>
+              </div>
             </div>
             <div class="px-3 pt-3 pb-1 flex items-center justify-between text-white">
               <div>
-                <p class="text-sm font-bold">Video Panduan Pendaftaran</p>
-                <p class="text-xs text-slate-400">Durasi ±2 menit • Tutorial langkah demi langkah</p>
+                <p class="text-sm font-bold">Alur Pendaftaran SPMB</p>
+                <p class="text-xs text-slate-400">Klik gambar untuk memperbesar • Panduan langkah demi langkah</p>
               </div>
-              <span class="w-9 h-9 rounded-full bg-amberAccent/20 text-amber-400 flex items-center justify-center">
-                <i data-lucide="play" class="w-4 h-4"></i>
-              </span>
+              <button
+                type="button"
+                onclick="bukaModalAlur()"
+                title="Perbesar Gambar"
+                class="w-9 h-9 rounded-full bg-amberAccent/20 hover:bg-amberAccent/30 text-amber-400 flex items-center justify-center transition shrink-0"
+              >
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -742,6 +756,33 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Pop-up Perbesar Gambar Alur -->
+    <div id="modal-alur-spmb" onclick="tutupModalAlur()" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm p-4 flex items-center justify-center">
+      <div class="relative max-w-4xl w-full bg-white rounded-2xl p-2.5 shadow-2xl" onclick="event.stopPropagation()">
+        <button
+          type="button"
+          onclick="tutupModalAlur()"
+          title="Tutup"
+          class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-lg flex items-center justify-center transition"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <img id="img-alur-modal" src="assets/img/alur-pendafaran.png" alt="Alur Pendaftaran SPMB Full" class="w-full max-h-[85vh] object-contain rounded-xl">
+      </div>
+    </div>
+
+    <script>
+      function bukaModalAlur() {
+        const previewImg = document.getElementById("img-alur-preview");
+        const modalImg = document.getElementById("img-alur-modal");
+        if (previewImg && modalImg) modalImg.src = previewImg.src;
+        document.getElementById("modal-alur-spmb").classList.remove("hidden");
+      }
+      function tutupModalAlur() {
+        document.getElementById("modal-alur-spmb").classList.add("hidden");
+      }
+    </script>
   </section>
 
   <!-- ==================== JADWAL PENTING & FAQ ==================== -->
