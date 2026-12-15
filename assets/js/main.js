@@ -7,7 +7,7 @@
 window.SPMB_ADMINS = {
   "PAUD IT 1": { label: "Admin PAUD IT 1", phone: "6285253752387" },
   "PAUD IT 2": { label: "Admin PAUD IT 2", phone: "6282298184572" },
-  "SD IT":     { label: "Admin SD IT",     phone: "6289691884884" },
+  "SD IT":     { label: "Admin SD IT",     phone: "6285282425872" },
   "SMP IT":    { label: "Admin SMP IT",    phone: "6282215621462" },
   "SMA IT":    { label: "Admin SMA IT",    phone: "6285271801289" }
 };
