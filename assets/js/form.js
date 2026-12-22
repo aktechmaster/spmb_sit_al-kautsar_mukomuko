@@ -51,6 +51,10 @@ const UNIT_DISPLAY_NAMES = {
   'SMA IT': 'SMAIT Al-Kautsar'
 };
 
+const WA_GROUP_LINKS = {
+  'SD IT': 'https://chat.whatsapp.com/HXlxzr4yyzL6KnzPNsswlL?s=cl&p=a&iam=2'
+};
+
 const UNIT_DATA = {
   'PAUD IT 1': {
     prefix: 'PAUD1',
@@ -97,7 +101,7 @@ const UNIT_DATA = {
           estPutri: 'Rp 7.000.000'
         }
       },
-      //==={ id: 'Alumni PAUD IT (50%)', label: 'Jalur Alumni PAUD IT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi alumni PAUD IT Al-Kautsar (periode promo 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Rp 3.475.000', estPutri: 'Rp 3.500.000' },
+      { id: 'Alumni PAUD IT (50%)', label: 'Jalur Alumni PAUD IT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi alumni PAUD IT Al-Kautsar (periode promo 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Rp 3.475.000', estPutri: 'Rp 3.500.000' },
       { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' }
     ],
     syarat: [
@@ -980,14 +984,15 @@ function renderSuccessCard(resData, isDraftSave) {
   if (btnWaConfirm) btnWaConfirm.href = waUrl;
   const waBtnText = document.getElementById('btn-wa-confirm-text');
   if (waBtnText) waBtnText.textContent = `Konfirmasi ke ${unitAdmin.label}`;
+  const waGroupUrl = !isDraftSave ? (WA_GROUP_LINKS[resData.jenjang] || '') : '';
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
   setTimeout(() => {
-    showAdminConfirmPopup(unitAdmin, waUrl);
+    showAdminConfirmPopup(unitAdmin, waUrl, waGroupUrl, resData.jenjang);
   }, 550);
 }
 
-function showAdminConfirmPopup(unitAdmin, waUrl) {
+function showAdminConfirmPopup(unitAdmin, waUrl, waGroupUrl, jenjang) {
   if (!document.getElementById('spmb-confirm-popup-style')) {
     const styleEl = document.createElement('style');
     styleEl.id = 'spmb-confirm-popup-style';
@@ -1028,6 +1033,15 @@ function showAdminConfirmPopup(unitAdmin, waUrl) {
       btnWaConfirm.appendChild(pointerBadge);
     }
   }
+  const groupSectionHtml = waGroupUrl
+    ? `
+        <a href="${waGroupUrl}" target="_blank" rel="noopener noreferrer"
+          class="mt-2.5 w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Gabung Grup WA SPMB ${jenjang}</span>
+        </a>
+      `
+    : '';
   document.getElementById('spmb-wa-reminder-popup')?.remove();
   const popup = document.createElement('div');
   popup.id = 'spmb-wa-reminder-popup';
@@ -1054,6 +1068,7 @@ function showAdminConfirmPopup(unitAdmin, waUrl) {
         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
           Assalamu'alaikum Ayah/Bunda, agar data pendaftaran ananda segera diverifikasi panitia, silakan tekan tombol <strong class="text-emerald-700">Konfirmasi ke ${unitAdmin.label}</strong> di bagian kanan bawah.
         </p>
+        ${groupSectionHtml}
         <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
           <button type="button" onclick="focusWaConfirmButton()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition">
