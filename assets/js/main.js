@@ -3,7 +3,6 @@
  * Pusat Data Pembiayaan, Jalur, Persyaratan, Kontak Admin,
  * dan Interaktivitas UI Global (termasuk Eksplorasi Biaya & Sapaan Mengambang).
  */
-
 window.SPMB_ADMINS = {
   "PAUD IT 1": { label: "Admin PAUD IT 1", phone: "6285253752387" },
   "PAUD IT 2": { label: "Admin PAUD IT 2", phone: "6282298184572" },
@@ -135,7 +134,15 @@ window.SPMB_DATA = {
         discountType: "fixed",
         discountValue: 1000000,
         summary: "Potongan Dana Pengembangan hingga Rp 1.000.000 (berlaku s.d. 30 Januari 2027). Setelah periode promo kembali ke biaya daftar ulang normal.",
-        syarat: "Mendaftar pada periode promo s.d. 30 Januari 2027 dan melengkapi berkas persyaratan umum SDIT."
+        syarat: "Mendaftar pada periode promo s.d. 30 Januari 2027 dan melengkapi berkas persyaratan umum SDIT.",
+        promoEnd: "2027-01-30T23:59:59+07:00",
+        expiredFallback: {
+          badge: "Normal",
+          discountType: "none",
+          discountValue: 0,
+          summary: "Pembiayaan daftar ulang normal (jadwal menyesuaikan gelombang).",
+          syarat: "Melengkapi berkas persyaratan umum SDIT."
+        }
       },
       {
         id: "alumni_paud",
@@ -428,7 +435,13 @@ window.SPMB_UTILS = {
     if (!unit) return null;
     const progKey = unit.programs[programKey] ? programKey : unit.defaultProgram;
     const program = unit.programs[progKey];
-    const jalur = unit.jalur.find((j) => j.id === jalurId) || unit.jalur[0];
+    const rawJalur = unit.jalur.find((j) => j.id === jalurId) || unit.jalur[0];
+    const isPromoExpired =
+      rawJalur.promoEnd && Date.now() > new Date(rawJalur.promoEnd).getTime();
+    const jalur =
+      isPromoExpired && rawJalur.expiredFallback
+        ? { ...rawJalur, ...rawJalur.expiredFallback }
+        : rawJalur;
     const gKey = gender === "Perempuan" || gender === "putri" ? "putri" : "putra";
     const baseTotal = this.getProgramTotal(program, gKey);
     let discountAmount = 0;
@@ -469,6 +482,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (typeof lucide !== "undefined") {
     lucide.createIcons();
   }
+
+  // Sembunyikan otomatis elemen promo statis jika melewati batas tanggal
+  document.querySelectorAll("[data-promo-end]").forEach((el) => {
+    const endMs = new Date(el.getAttribute("data-promo-end")).getTime();
+    if (!Number.isNaN(endMs) && Date.now() > endMs) {
+      el.classList.add("hidden");
+    }
+  });
+
   // Mobile Navigation Toggle
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
@@ -482,6 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+
   // FAQ Accordion
   const faqTriggers = document.querySelectorAll(".faq-trigger");
   faqTriggers.forEach((trigger) => {
@@ -500,6 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
   // Render Floating WA Modal & Balon Sapaan Mengambang
   renderWaAdminList();
   initFloatingWaGreeting();
@@ -526,6 +550,7 @@ function initCostExplorer() {
   const unitHeadingEl = document.getElementById("cost-unit-heading");
   const unitQuotaEl = document.getElementById("cost-unit-quota");
   const ctaLinkEl = document.getElementById("cost-cta-daftar");
+
   const state = {
     unitKey: "SD IT",
     programKey: "reguler",
@@ -624,7 +649,18 @@ function initCostExplorer() {
       state.gender
     );
     if (!calc) return;
-    const { unit, program, jalur, genderKey, baseTotal, discountAmount, finalTotal, discountLabel, minDaftarUlang } = calc;
+    const {
+      unit,
+      program,
+      jalur,
+      genderKey,
+      baseTotal,
+      discountAmount,
+      finalTotal,
+      discountLabel,
+      minDaftarUlang
+    } = calc;
+
     unitHeadingEl.textContent = unit.hasProgram
       ? `${unit.nama} — Program ${program.label}`
       : unit.nama;
@@ -659,7 +695,6 @@ function initCostExplorer() {
 
     const totalPutra = window.SPMB_UTILS.getProgramTotal(program, "putra");
     const totalPutri = window.SPMB_UTILS.getProgramTotal(program, "putri");
-
     tableBody.innerHTML += `
       <tr class="bg-slate-100/90 font-extrabold text-slate-900 border-t-2 border-slate-300">
         <td colspan="2" class="px-4 py-3.5 text-xs sm:text-sm uppercase tracking-wide">Total Biaya Daftar Ulang (Normal)</td>
@@ -808,7 +843,6 @@ function renderWaAdminList() {
 function initFloatingWaGreeting() {
   const waModal = document.getElementById("wa-modal");
   if (!waModal || !waModal.parentElement) return;
-
   if (!document.getElementById("wa-floating-greeting-style")) {
     const styleEl = document.createElement("style");
     styleEl.id = "wa-floating-greeting-style";
@@ -830,16 +864,13 @@ function initFloatingWaGreeting() {
     `;
     document.head.appendChild(styleEl);
   }
-
   if (document.getElementById("wa-greeting-bubble")) return;
-
   const bubble = document.createElement("div");
   bubble.id = "wa-greeting-bubble";
   bubble.className = "wa-greeting-bubble relative ml-auto mb-3.5 w-64 sm:w-72 bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl p-3.5 shadow-xl shadow-emerald-950/10 cursor-pointer group transition hover:border-emerald-400";
   bubble.setAttribute("role", "button");
   bubble.setAttribute("tabindex", "0");
   bubble.setAttribute("aria-label", "Buka bantuan WhatsApp Admin SPMB");
-
   bubble.innerHTML = `
     <button type="button" id="wa-greeting-close" aria-label="Tutup sapaan"
       class="absolute top-2 right-2 w-5 h-5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold transition">
@@ -862,7 +893,6 @@ function initFloatingWaGreeting() {
     <!-- Ekor balon menunjuk ke tombol Bantuan Admin -->
     <div class="w-3 h-3 bg-white border-r border-b border-emerald-200 rotate-45 absolute -bottom-1.5 right-6 group-hover:border-emerald-400 transition"></div>
   `;
-
   bubble.addEventListener("click", (e) => {
     if (e.target && e.target.id === "wa-greeting-close") {
       e.stopPropagation();
@@ -871,14 +901,12 @@ function initFloatingWaGreeting() {
     }
     openWaModal();
   });
-
   bubble.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       openWaModal();
     }
   });
-
   waModal.insertAdjacentElement("afterend", bubble);
 }
 
