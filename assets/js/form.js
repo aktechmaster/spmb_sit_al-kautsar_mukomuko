@@ -51,7 +51,7 @@ const UNIT_DATA = {
     kuota: 112,
     hasProgram: false,
     jalur: [
-      { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 6.950.000 / Putri Rp 7.000.000). Sudah termasuk 5 stel seragam.', estPutra: 'Rp 6.950.000', estPutri: 'Rp 7.000.000' },
+      { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 (berlaku s.d. 30 Januari 2027). Biaya normal Putra Rp 6.950.000 / Putri Rp 7.000.000. Sudah termasuk 5 stel seragam.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
       { id: 'Alumni PAUD IT (50%)', label: 'Jalur Alumni PAUD IT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi alumni PAUD IT Al-Kautsar (periode promo 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Rp 3.475.000', estPutri: 'Rp 3.500.000' },
       { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
     ],
