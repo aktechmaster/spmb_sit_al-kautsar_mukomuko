@@ -2,13 +2,46 @@
  * FORM.JS - PORTAL PENDAFTARAN & CEK STATUS SPMB 2027/2028
  * SIT AL-KAUTSAR MUKOMUKO
  */
-
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwDNWR5TgD1mBj8al4muPEyov_rG1Bs2rW6xesoXWzAi5DytmfzdVm6F6872zpy0EI-zw/exec';
 
 function isAlumniBookingJalur(jalurId) {
   const j = String(jalurId || '').trim().toLowerCase();
   return j.includes('alumni') && j.includes('50%');
 }
+
+function getEffectiveJalur(jalurObj) {
+  if (!jalurObj) return null;
+  const isPromoExpired =
+    jalurObj.promoEnd && Date.now() > new Date(jalurObj.promoEnd).getTime();
+  return isPromoExpired && jalurObj.expiredFallback
+    ? { ...jalurObj, ...jalurObj.expiredFallback }
+    : jalurObj;
+}
+
+const JALUR_PARAM_MAP = {
+  'PAUD IT 1': { reguler: 'Reguler' },
+  'PAUD IT 2': { reguler: 'Reguler' },
+  'SD IT': {
+    reguler: 'Reguler',
+    alumni_paud: 'Alumni PAUD IT (50%)',
+    saudara_kandung: 'Kakak Beradik'
+  },
+  'SMP IT': {
+    reguler: 'Reguler',
+    alumni_sdit: 'Alumni SDIT (50%)',
+    prestasi: 'Prestasi Akademik / Tahfizh',
+    kakak_beradik: 'Kakak Beradik',
+    afirmasi: 'Beasiswa Yatim / Dhuafa',
+    yatim_piatu: 'Beasiswa Yatim / Dhuafa'
+  },
+  'SMA IT': {
+    reguler: 'Reguler',
+    alumni_smpit_50: 'Alumni SMPIT (50%)',
+    prestasi: 'Prestasi / Tahfizh',
+    saudara_kandung: 'Kakak Beradik',
+    beasiswa_dhuafa: 'Beasiswa Yatim / Dhuafa'
+  }
+};
 
 const UNIT_DISPLAY_NAMES = {
   'PAUD IT 1': 'PAUD IT 1 Al-Kautsar',
@@ -51,9 +84,21 @@ const UNIT_DATA = {
     kuota: 112,
     hasProgram: false,
     jalur: [
-      { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 (berlaku s.d. 30 Januari 2027). Biaya normal Putra Rp 6.950.000 / Putri Rp 7.000.000. Sudah termasuk 5 stel seragam.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
+      {
+        id: 'Reguler',
+        label: 'Jalur Reguler (Umum)',
+        info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 (berlaku s.d. 30 Januari 2027). Biaya normal Putra Rp 6.950.000 / Putri Rp 7.000.000. Sudah termasuk 5 stel seragam.',
+        estPutra: 'Rp 5.950.000',
+        estPutri: 'Rp 6.000.000',
+        promoEnd: '2027-01-30T23:59:59+07:00',
+        expiredFallback: {
+          info: 'Biaya daftar ulang normal (Putra Rp 6.950.000 / Putri Rp 7.000.000). Sudah termasuk 5 stel seragam.',
+          estPutra: 'Rp 6.950.000',
+          estPutri: 'Rp 7.000.000'
+        }
+      },
       { id: 'Alumni PAUD IT (50%)', label: 'Jalur Alumni PAUD IT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi alumni PAUD IT Al-Kautsar (periode promo 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Rp 3.475.000', estPutri: 'Rp 3.500.000' },
-      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
+      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' }
     ],
     syarat: [
       'Fotokopi Kartu Keluarga (KK) dan Akta Kelahiran',
@@ -110,11 +155,9 @@ const STEP_LABELS = {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (window.lucide) lucide.createIcons();
-
   if (document.getElementById('spmb-form')) {
     initRegistrationPage();
   }
-
   if (document.getElementById('status-search-form')) {
     initCekStatusPage();
   }
@@ -126,9 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function lockSelectedJenjang(jenjangValue) {
   const cfg = UNIT_DATA[jenjangValue];
   if (!cfg) return;
-
   const displayName = UNIT_DISPLAY_NAMES[jenjangValue] || jenjangValue;
-
   document.getElementById('jenjang-select-wrapper')?.classList.add('hidden');
   const lockedCard = document.getElementById('locked-jenjang-card');
   if (lockedCard) {
@@ -136,10 +177,8 @@ function lockSelectedJenjang(jenjangValue) {
     document.getElementById('locked-jenjang-label').textContent = displayName;
     document.getElementById('locked-jenjang-kuota').textContent = `Kuota Awal: ${cfg.kuota} Siswa • Formulir GRATIS`;
   }
-
   const mainHeading = document.getElementById('main-page-title');
   if (mainHeading) mainHeading.textContent = `Pendaftaran ${displayName} TA 2027/2028`;
-
   const step1Title = document.getElementById('step1-title');
   const step1Sub = document.getElementById('step1-subtitle');
   if (step1Title) {
@@ -155,10 +194,8 @@ function lockSelectedJenjang(jenjangValue) {
 function unlockJenjangSelect() {
   document.getElementById('locked-jenjang-card')?.classList.add('hidden');
   document.getElementById('jenjang-select-wrapper')?.classList.remove('hidden');
-
   const mainHeading = document.getElementById('main-page-title');
   if (mainHeading) mainHeading.textContent = 'Pendaftaran Murid Baru TA 2027/2028';
-
   const step1Title = document.getElementById('step1-title');
   const step1Sub = document.getElementById('step1-subtitle');
   if (step1Title) step1Title.textContent = '1. Pilihan Jenjang, Program & Jalur';
@@ -171,29 +208,31 @@ function initRegistrationPage() {
   const jenjangParam = urlParams.get('jenjang');
   const programParam = urlParams.get('program');
   const jalurParam = urlParams.get('jalur');
-
   bindRegistrationListeners();
-
   if (regParam) {
     loadResumeRegistration(regParam.trim());
     return;
   }
-
   if (jenjangParam && UNIT_DATA[jenjangParam]) {
     document.getElementById('wa-lookup-card')?.classList.add('hidden');
     document.getElementById('registration-container')?.classList.remove('hidden');
-
     const jenjangSelect = document.getElementById('jenjang');
     jenjangSelect.value = jenjangParam;
     handleJenjangChange();
     lockSelectedJenjang(jenjangParam);
-
     if (programParam && document.getElementById('program')) {
       document.getElementById('program').value = programParam;
     }
-    if (jalurParam && document.getElementById('jalur')) {
-      document.getElementById('jalur').value = jalurParam;
-      updateJalurInfo();
+    const jalurEl = document.getElementById('jalur');
+    if (jalurParam && jalurEl) {
+      const mappedJalur =
+        (JALUR_PARAM_MAP[jenjangParam] && JALUR_PARAM_MAP[jenjangParam][jalurParam]) ||
+        jalurParam;
+      const hasOption = Array.from(jalurEl.options).some((opt) => opt.value === mappedJalur);
+      if (hasOption) {
+        jalurEl.value = mappedJalur;
+        updateJalurInfo();
+      }
     }
     goToStep(1);
   }
@@ -203,7 +242,6 @@ function bindRegistrationListeners() {
   const btnCheckWa = document.getElementById('btn-check-wa');
   const lookupWaInput = document.getElementById('lookup_wa_input');
   const btnSkipLookup = document.getElementById('btn-skip-lookup');
-
   if (btnCheckWa) btnCheckWa.addEventListener('click', handleCheckWaLookup);
   if (lookupWaInput) {
     lookupWaInput.addEventListener('keydown', (e) => {
@@ -225,27 +263,22 @@ function bindRegistrationListeners() {
       goToStep(1);
     });
   }
-
   document.getElementById('btn-change-jenjang')?.addEventListener('click', unlockJenjangSelect);
   document.getElementById('jenjang')?.addEventListener('change', handleJenjangChange);
   document.getElementById('program')?.addEventListener('change', updateJalurInfo);
   document.getElementById('jalur')?.addEventListener('change', updateJalurInfo);
-
   document.getElementById('btn-prev')?.addEventListener('click', () => {
     if (resumeRegId) return;
     if (currentStep > 1) goToStep(currentStep - 1);
   });
-
   document.getElementById('btn-next')?.addEventListener('click', () => {
     if (validateStep(currentStep)) {
       goToStep(currentStep + 1);
     }
   });
-
   document.getElementById('btn-save-draft')?.addEventListener('click', () => {
     submitRegistration(true);
   });
-
   document.getElementById('spmb-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     submitRegistration(false);
@@ -257,20 +290,16 @@ async function handleCheckWaLookup() {
   const resultsBox = document.getElementById('wa-lookup-results');
   const btn = document.getElementById('btn-check-wa');
   const waVal = inputEl.value.replace(/\D/g, '');
-
   if (waVal.length < 9) {
     alert('Masukkan nomor WhatsApp yang valid (minimal 9 digit).');
     inputEl.focus();
     return;
   }
-
   btn.disabled = true;
   btn.innerHTML = '<span>Mengecek...</span>';
-
   try {
     const res = await fetch(`${GAS_WEB_APP_URL}?action=checkWa&no_wa=${encodeURIComponent(waVal)}`);
     const data = await res.json();
-
     if (data.success && data.found && data.records.length > 0) {
       resultsBox.classList.remove('hidden');
       let html = `
@@ -278,7 +307,6 @@ async function handleCheckWaLookup() {
           <strong>Ditemukan ${data.records.length} riwayat pendaftaran</strong> yang terhubung dengan nomor WhatsApp ini:
         </div>
       `;
-
       data.records.forEach((rec) => {
         const statusLower = String(rec.status || '').toLowerCase();
         const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
@@ -286,7 +314,6 @@ async function handleCheckWaLookup() {
         const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
         const needsBookingUpload = isAlumni50 && (!rec.has_bukti_tf || isRejected);
         const needsMissingDocs = !rec.has_kk || !rec.has_pendukung;
-
         let cardBorder = 'border-emerald-300 bg-surface';
         let badgeStyle = 'bg-emeraldPrimary text-white';
         if (isRejected) {
@@ -296,7 +323,6 @@ async function handleCheckWaLookup() {
           cardBorder = 'border-2 border-orange-400 bg-orange-50/50';
           badgeStyle = 'bg-orange-500 text-white';
         }
-
         let actionHtml = `
           <a
             href="cek-status.html?reg=${encodeURIComponent(rec.no_reg)}"
@@ -305,7 +331,6 @@ async function handleCheckWaLookup() {
             Lihat Detail Status →
           </a>
         `;
-
         if (needsBookingUpload) {
           actionHtml = `
             <button
@@ -335,7 +360,6 @@ async function handleCheckWaLookup() {
             </div>
           `;
         }
-
         html += `
           <div class="p-4 rounded-2xl border ${cardBorder} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -350,7 +374,6 @@ async function handleCheckWaLookup() {
           </div>
         `;
       });
-
       html += `
         <div class="pt-2 text-right">
           <button type="button" onclick="startNewChildWithSameWa('${waVal}')" class="text-xs font-bold text-emeraldPrimary hover:underline">
@@ -386,15 +409,11 @@ function showResumeLoadingState(noReg, errorMsg) {
   const descEl = document.getElementById('resume-loading-desc');
   const actionsEl = document.getElementById('resume-loading-actions');
   const retryBtn = document.getElementById('btn-retry-resume');
-
   document.getElementById('wa-lookup-card')?.classList.add('hidden');
   document.getElementById('registration-container')?.classList.add('hidden');
-
   const mainHeading = document.getElementById('main-page-title');
   if (mainHeading) mainHeading.textContent = `Kelengkapan Berkas (${noReg})`;
-
   if (loadingCard) loadingCard.classList.remove('hidden');
-
   if (errorMsg) {
     if (titleEl) titleEl.textContent = 'Gagal Memuat Data Pendaftaran';
     if (descEl) descEl.textContent = errorMsg;
@@ -409,29 +428,23 @@ function showResumeLoadingState(noReg, errorMsg) {
 
 async function loadResumeRegistration(noReg) {
   showResumeLoadingState(noReg, null);
-
   try {
     const res = await fetch(`${GAS_WEB_APP_URL}?action=getReg&reg=${encodeURIComponent(noReg)}`);
     const data = await res.json();
-
     if (!data.success || !data.record) {
       showResumeLoadingState(noReg, data.message || `Data pendaftaran dengan ID ${noReg} tidak ditemukan di server.`);
       return;
     }
-
     const rec = data.record;
     resumeRegId = rec.no_reg;
     resumeRecord = rec;
-
     const statusLower = String(rec.status || '').toLowerCase();
     const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
     const isRejected = statusLower.includes('ditolak');
     const isWaitingAdmin = statusLower.includes('verifikasi admin');
-
     const banner = document.getElementById('resume-banner');
     const statusNoteEl = document.getElementById('resume-status-note');
     banner.classList.remove('hidden');
-
     if (isVerified) {
       banner.className = 'mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emeraldPrimary space-y-2';
       document.getElementById('resume-badge-status').className = 'px-3 py-1 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold';
@@ -456,22 +469,18 @@ async function loadResumeRegistration(noReg) {
           : '⚠ Kuota promo Alumni 50% belum dikunci. Silakan lakukan transfer Booking Seat (min. Rp 1.000.000) dan unggah buktinya di bawah.';
       }
     }
-
     document.getElementById('resume-badge-reg').textContent = 'ID: ' + rec.no_reg;
     document.getElementById('resume-badge-status').textContent = rec.status;
     document.getElementById('resume-nama').textContent = `${rec.nama_lengkap || rec.nama_masked} (${rec.jenjang}${rec.program ? ' - ' + rec.program : ''})`;
     document.getElementById('resume-detail').textContent = `Jalur: ${rec.jalur} • Estimasi Daftar Ulang: ${rec.estimasi}`;
-
     if (rec.catatan_admin) {
       const catBox = document.getElementById('resume-catatan-box');
       catBox.classList.remove('hidden');
       catBox.textContent = 'Catatan Admin: ' + rec.catatan_admin;
     }
-
     configureResumeStep4(rec);
     renderStep4Requirements(rec.jenjang, rec.jalur);
     goToStep(4);
-
     document.getElementById('resume-loading-card')?.classList.add('hidden');
     document.getElementById('registration-container')?.classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
@@ -485,7 +494,6 @@ function configureResumeStep4(rec) {
   const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
   const isRejected = statusLower.includes('ditolak');
   const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
-
   const titleEl = document.getElementById('step4-title');
   const subEl = document.getElementById('step4-subtitle');
   const rekBox = document.getElementById('booking-rekening-box');
@@ -494,13 +502,10 @@ function configureResumeStep4(rec) {
   const uploadedInfoIcon = document.getElementById('booking-uploaded-icon');
   const uploadedInfoTitle = document.getElementById('booking-uploaded-title');
   const uploadedInfoDesc = document.getElementById('booking-uploaded-desc');
-
   const btnDraft = document.getElementById('btn-save-draft');
   const btnSubmit = document.getElementById('btn-submit');
   const btnSubmitText = document.getElementById('btn-submit-text');
-
   const needsBuktiTf = isAlumni50 && (!rec.has_bukti_tf || isRejected);
-
   if (isAlumni50) {
     if (needsBuktiTf) {
       if (titleEl) titleEl.textContent = isRejected
@@ -519,7 +524,6 @@ function configureResumeStep4(rec) {
       }
       rekBox?.classList.add('hidden');
       uploadBox?.classList.add('hidden');
-
       if (uploadedInfoBox) {
         uploadedInfoBox.classList.remove('hidden');
         if (isVerified) {
@@ -544,39 +548,31 @@ function configureResumeStep4(rec) {
   } else {
     if (titleEl) titleEl.textContent = '4. Lengkapi Berkas Susulan Pendaftaran';
     if (subEl) {
-      subEl.innerHTML = 'Pendaftaran jalur ini <strong>GRATIS & tanpa Booking Seat</strong>. Silakan unggah berkas susulan (Kartu Keluarga / Akta Kelahiran / Berkas Jalur) yang belum terunggah di bawah ini.';
+      subEl.innerHTML = 'Pendaftaran jalur ini <strong>GRATIS &amp; tanpa Booking Seat</strong>. Silakan unggah berkas susulan (Kartu Keluarga / Akta Kelahiran / Berkas Jalur) yang belum terunggah di bawah ini.';
     }
     rekBox?.classList.add('hidden');
     uploadBox?.classList.add('hidden');
     uploadedInfoBox?.classList.add('hidden');
   }
-
   document.getElementById('wrapper-berkas-menyusul')?.classList.add('hidden');
-
   const hasKk = Boolean(rec.has_kk);
   const hasPendukung = Boolean(rec.has_pendukung);
-
   const badgesContainer = document.getElementById('uploaded-docs-badges');
   const kkBadge = document.getElementById('uploaded-kk-info');
   const pendukungBadge = document.getElementById('uploaded-pendukung-info');
   const kkInputWrap = document.getElementById('wrapper-file-kk');
   const pendukungInputWrap = document.getElementById('wrapper-file-pendukung');
-
   if (badgesContainer) badgesContainer.classList.toggle('hidden', !hasKk && !hasPendukung);
   if (kkBadge) kkBadge.classList.toggle('hidden', !hasKk);
   if (pendukungBadge) pendukungBadge.classList.toggle('hidden', !hasPendukung);
-
   if (kkInputWrap) kkInputWrap.classList.toggle('hidden', hasKk);
   if (pendukungInputWrap) pendukungInputWrap.classList.toggle('hidden', hasPendukung);
-
   btnDraft?.classList.add('hidden');
   const hasMissingDocs = !hasKk || !hasPendukung;
   const canUploadAnything = needsBuktiTf || hasMissingDocs;
-
   const completeBox = document.getElementById('all-docs-complete-box');
   const gotoStatusBtn = document.getElementById('btn-goto-cek-status');
   if (gotoStatusBtn) gotoStatusBtn.href = `cek-status.html?reg=${encodeURIComponent(rec.no_reg)}`;
-
   if (!canUploadAnything) {
     btnSubmit?.classList.add('hidden');
     document.getElementById('statement-box')?.classList.add('hidden');
@@ -585,7 +581,6 @@ function configureResumeStep4(rec) {
     btnSubmit?.classList.remove('hidden');
     document.getElementById('statement-box')?.classList.remove('hidden');
     completeBox?.classList.add('hidden');
-
     if (btnSubmitText) {
       btnSubmitText.textContent = needsBuktiTf
         ? (isRejected ? 'Upload Ulang Bukti Transfer' : 'Upload Bukti Transfer & Konfirmasi')
@@ -602,7 +597,6 @@ function configureStep4Mode(isAlumni50) {
   const btnDraft = document.getElementById('btn-save-draft');
   const btnSubmit = document.getElementById('btn-submit');
   const btnSubmitText = document.getElementById('btn-submit-text');
-
   document.getElementById('booking-uploaded-info')?.classList.add('hidden');
   document.getElementById('uploaded-docs-badges')?.classList.add('hidden');
   document.getElementById('wrapper-berkas-menyusul')?.classList.remove('hidden');
@@ -611,7 +605,6 @@ function configureStep4Mode(isAlumni50) {
   document.getElementById('all-docs-complete-box')?.classList.add('hidden');
   document.getElementById('statement-box')?.classList.remove('hidden');
   btnSubmit?.classList.remove('hidden');
-
   if (isAlumni50) {
     if (titleEl) titleEl.textContent = '4. Bukti Transfer Booking Seat Alumni 50% & Berkas';
     if (subEl) {
@@ -639,26 +632,21 @@ function handleJenjangChange() {
   const jalurSelect = document.getElementById('jalur');
   const detailCard = document.getElementById('jalur-detail-card');
   const costPreview = document.getElementById('form-cost-preview');
-
   jalurSelect.innerHTML = '<option value="">-- Pilih Jalur Pendaftaran --</option>';
   detailCard.classList.add('hidden');
   costPreview.classList.add('hidden');
-
   const cfg = UNIT_DATA[jenjang];
   if (!cfg) {
     programWrapper.classList.add('hidden');
     return;
   }
-
   programWrapper.classList.toggle('hidden', !cfg.hasProgram);
-
   cfg.jalur.forEach((j) => {
     const opt = document.createElement('option');
     opt.value = j.id;
     opt.textContent = j.label;
     jalurSelect.appendChild(opt);
   });
-
   renderStep4Requirements(jenjang, '');
 }
 
@@ -667,25 +655,20 @@ function updateJalurInfo() {
   const jalurId = document.getElementById('jalur').value;
   const detailCard = document.getElementById('jalur-detail-card');
   const costPreview = document.getElementById('form-cost-preview');
-
   const cfg = UNIT_DATA[jenjang];
   if (!cfg || !jalurId) {
     detailCard.classList.add('hidden');
     costPreview.classList.add('hidden');
     return;
   }
-
-  const foundJalur = cfg.jalur.find((j) => j.id === jalurId);
+  const foundJalur = getEffectiveJalur(cfg.jalur.find((j) => j.id === jalurId));
   if (!foundJalur) return;
-
   const isAlumni50 = isAlumniBookingJalur(jalurId);
-
   detailCard.classList.remove('hidden');
   detailCard.innerHTML = `
     <p class="text-xs font-extrabold text-slate-800 mb-1">Keterangan Jalur (${foundJalur.label}):</p>
     <p class="text-xs text-slate-600 leading-relaxed">${foundJalur.info}</p>
   `;
-
   costPreview.classList.remove('hidden');
   costPreview.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -698,7 +681,6 @@ function updateJalurInfo() {
       </span>
     </div>
   `;
-
   renderStep4Requirements(jenjang, jalurId);
 }
 
@@ -706,13 +688,11 @@ function renderStep4Requirements(jenjang, jalurId) {
   const box = document.getElementById('step4-requirements-box');
   const cfg = UNIT_DATA[jenjang];
   if (!box || !cfg) return;
-
   const isAlumni50 = isAlumniBookingJalur(jalurId);
   const items = [...cfg.syarat];
   if (isAlumni50) {
     items.push('Bukti Transfer Booking Seat minimal Rp 1.000.000 (khusus Jalur Alumni Potongan 50%)');
   }
-
   box.classList.remove('hidden');
   box.innerHTML = `
     <p class="text-xs font-extrabold text-slate-800 mb-2">Persyaratan Unit ${jenjang}:</p>
@@ -725,25 +705,20 @@ function renderStep4Requirements(jenjang, jalurId) {
 function goToStep(step) {
   hideAlert();
   currentStep = step;
-
   document.querySelectorAll('.form-step').forEach((el) => {
     el.classList.toggle('hidden', Number(el.dataset.step) !== step);
   });
-
   if (step === 4 && !resumeRegId) {
     const selectedJalur = document.getElementById('jalur')?.value || '';
     configureStep4Mode(isAlumniBookingJalur(selectedJalur));
   }
-
   const info = STEP_LABELS[step];
   document.getElementById('step-indicator-text').textContent = info.text;
   document.getElementById('step-percentage').textContent = info.pct;
   document.getElementById('progress-bar').style.width = info.pct;
-
   document.getElementById('btn-prev')?.classList.toggle('hidden', step === 1 || Boolean(resumeRegId));
   document.getElementById('btn-next')?.classList.toggle('hidden', step === 4);
   document.getElementById('step4-action-group')?.classList.toggle('hidden', step !== 4);
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
 }
@@ -752,7 +727,6 @@ function validateStep(step) {
   hideAlert();
   const stepEl = document.querySelector(`.form-step[data-step="${step}"]`);
   const requiredFields = stepEl.querySelectorAll('[required]');
-
   for (const field of requiredFields) {
     if (!field.value.trim()) {
       field.focus();
@@ -760,7 +734,6 @@ function validateStep(step) {
       return false;
     }
   }
-
   if (step === 2) {
     const nik = document.getElementById('nik').value.replace(/\D/g, '');
     if (nik.length !== 16) {
@@ -769,7 +742,6 @@ function validateStep(step) {
       return false;
     }
   }
-
   if (step === 3) {
     const wa = document.getElementById('no_wa').value.replace(/\D/g, '');
     if (wa.length < 9) {
@@ -778,7 +750,6 @@ function validateStep(step) {
       return false;
     }
   }
-
   return true;
 }
 
@@ -810,10 +781,8 @@ function readFileAsBase64(fileInputId) {
 
 async function submitRegistration(isDraftSave) {
   hideAlert();
-
   let isAlumni50 = false;
   let needsBuktiTf = false;
-
   if (resumeRegId && resumeRecord) {
     isAlumni50 = Boolean(resumeRecord.is_alumni_booking) || isAlumniBookingJalur(resumeRecord.jalur);
     const isRejected = String(resumeRecord.status || '').toLowerCase().includes('ditolak');
@@ -823,16 +792,13 @@ async function submitRegistration(isDraftSave) {
     isAlumni50 = isAlumniBookingJalur(selectedJalur);
     needsBuktiTf = isAlumni50;
   }
-
   const fileBuktiInput = document.getElementById('file_bukti_tf');
   const hasFileBukti = fileBuktiInput && fileBuktiInput.files && fileBuktiInput.files.length > 0;
-
   if (needsBuktiTf && !isDraftSave && !hasFileBukti) {
     showAlert('Silakan pilih file Bukti Transfer Booking Seat (min. Rp 1.000.000), atau tekan tombol "Simpan Sementara (Bayar Nanti)" jika belum melakukan transfer.');
     fileBuktiInput?.focus();
     return;
   }
-
   if (resumeRegId && !needsBuktiTf) {
     const hasFileKk = document.getElementById('file_kk')?.files?.length > 0;
     const hasFilePendukung = document.getElementById('file_berkas_pendukung')?.files?.length > 0;
@@ -841,23 +807,19 @@ async function submitRegistration(isDraftSave) {
       return;
     }
   }
-
   const btnDraft = document.getElementById('btn-save-draft');
   const btnSubmit = document.getElementById('btn-submit');
   if (btnDraft) btnDraft.disabled = true;
   if (btnSubmit) btnSubmit.disabled = true;
   const origSubmitText = document.getElementById('btn-submit-text').textContent;
   document.getElementById('btn-submit-text').textContent = 'Menyimpan Data...';
-
   try {
     const [fileBuktiTf, fileKk, filePendukung] = await Promise.all([
       needsBuktiTf ? readFileAsBase64('file_bukti_tf') : Promise.resolve(null),
       readFileAsBase64('file_kk'),
       readFileAsBase64('file_berkas_pendukung')
     ]);
-
     let payload;
-
     if (resumeRegId) {
       payload = {
         action: 'updateBerkas',
@@ -872,12 +834,10 @@ async function submitRegistration(isDraftSave) {
       const cfg = UNIT_DATA[jenjang];
       const jalurId = document.getElementById('jalur').value;
       const jk = document.getElementById('jenis_kelamin').value;
-      const jalurObj = cfg ? cfg.jalur.find((j) => j.id === jalurId) : null;
+      const jalurObj = cfg ? getEffectiveJalur(cfg.jalur.find((j) => j.id === jalurId)) : null;
       const estimasi = jalurObj ? (jk === 'Perempuan' ? jalurObj.estPutri : jalurObj.estPutra) : '-';
-
       const progVal = document.getElementById('program').value;
       const progLabel = cfg && cfg.hasProgram ? (progVal === 'boarding' ? 'Boarding (Asrama)' : 'Full Day') : 'Reguler';
-
       payload = {
         action: 'registerNew',
         jenjang,
@@ -906,17 +866,14 @@ async function submitRegistration(isDraftSave) {
         file_berkas_pendukung: filePendukung
       };
     }
-
     const response = await fetch(GAS_WEB_APP_URL, {
       method: 'POST',
       body: JSON.stringify(payload)
     });
     const resData = await response.json();
-
     if (!resData.success) {
       throw new Error(resData.message || 'Terjadi kesalahan saat menyimpan data.');
     }
-
     renderSuccessCard(resData, isDraftSave);
   } catch (err) {
     showAlert(err.message || 'Gagal mengirim data. Pastikan koneksi internet stabil.');
@@ -931,12 +888,10 @@ function renderSuccessCard(resData, isDraftSave) {
   document.getElementById('registration-container').classList.add('hidden');
   document.getElementById('form-header').classList.add('hidden');
   document.getElementById('success-card').classList.remove('hidden');
-
   const isAlumni50 = Boolean(resData.is_alumni_booking) || isAlumniBookingJalur(resData.jalur);
   const statusLower = String(resData.status || '').toLowerCase();
   const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
   const hasMissingDocs = !resData.has_kk || !resData.has_pendukung;
-
   document.getElementById('res-no-reg').textContent = resData.no_reg;
   document.getElementById('res-nama').textContent = resData.nama_lengkap;
   document.getElementById('res-jenjang').textContent = `${resData.jenjang}${resData.program ? ' (' + resData.program + ')' : ''}`;
@@ -945,7 +900,6 @@ function renderSuccessCard(resData, isDraftSave) {
   document.getElementById('res-tanggal').textContent = resData.tanggal;
   document.getElementById('res-wa').textContent = resData.no_wa;
   document.getElementById('res-status-badge').textContent = resData.status;
-
   const receiptCard = document.getElementById('printable-receipt');
   const statusBanner = document.getElementById('res-status-banner');
   const iconWrap = document.getElementById('res-status-icon-wrap');
@@ -955,7 +909,6 @@ function renderSuccessCard(resData, isDraftSave) {
   const resumeBox = document.getElementById('res-resume-box');
   const resumeTitle = document.getElementById('res-resume-title');
   const resumeUrl = resData.resume_url || `${window.location.origin}${window.location.pathname}?reg=${encodeURIComponent(resData.no_reg)}`;
-
   if (isAlumni50 && isDraftSave) {
     receiptCard.className = 'bg-white rounded-3xl border-2 border-orange-500 shadow-xl overflow-hidden';
     statusBanner.className = 'flex items-start gap-3.5 p-4 sm:p-5 rounded-2xl bg-orange-50 border-2 border-orange-500 text-orange-950 shadow-sm';
@@ -968,7 +921,6 @@ function renderSuccessCard(resData, isDraftSave) {
     subheadlineEl.className = 'text-xs sm:text-sm text-orange-950 block mt-1 leading-relaxed';
     subheadlineEl.textContent = 'Status ananda masih PENDAFTAR SEMENTARA karena bukti transfer Booking Seat (min. Rp 1.000.000) belum diunggah. Segera lakukan transfer & unggah bukti melalui tautan oranye di bawah agar kuota promo terkunci.';
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-600 text-white text-xs font-extrabold shadow-sm';
-
     resumeBox?.classList.remove('hidden');
     if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Langkah 4 (Upload Bukti Transfer Booking Seat):';
     document.getElementById('res-resume-link').value = resumeUrl;
@@ -984,7 +936,6 @@ function renderSuccessCard(resData, isDraftSave) {
     subheadlineEl.className = 'text-xs sm:text-sm text-orange-950 block mt-1 leading-relaxed';
     subheadlineEl.textContent = 'Bukti transfer Booking Seat sudah diterima, namun ananda BELUM berstatus Calon Siswa sampai Admin SPMB memverifikasi mutasi rekening. Silakan konfirmasi via WhatsApp di bawah untuk mempercepat pengecekan.';
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-orange-500 text-white text-xs font-extrabold shadow-sm';
-
     if (hasMissingDocs) {
       resumeBox?.classList.remove('hidden');
       if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Lengkapi Berkas Susulan:';
@@ -1004,7 +955,6 @@ function renderSuccessCard(resData, isDraftSave) {
     subheadlineEl.className = 'text-xs text-emerald-800 block mt-1 leading-relaxed';
     subheadlineEl.textContent = 'Ananda telah tercatat sebagai Calon Siswa SIT Al-Kautsar Mukomuko. Simpan ID Pendaftaran ini untuk informasi observasi dan daftar ulang.';
     statusBadgeEl.className = 'inline-block mt-0.5 px-3 py-1 rounded-full bg-emeraldPrimary text-white text-xs font-extrabold';
-
     if (hasMissingDocs) {
       resumeBox?.classList.remove('hidden');
       if (resumeTitle) resumeTitle.textContent = 'Tautan Pintasan Susulkan Berkas (KK / Akta Kelahiran):';
@@ -1013,7 +963,6 @@ function renderSuccessCard(resData, isDraftSave) {
       resumeBox?.classList.add('hidden');
     }
   }
-
   let waMsg;
   if (isAlumni50 && isDraftSave) {
     waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyimpan pendaftaran sementara Jalur Alumni 50%:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• No. WA Ortu: *${resData.no_wa}*\n\nLink lanjut upload bukti transfer:\n${resumeUrl}`;
@@ -1022,30 +971,23 @@ function renderSuccessCard(resData, isDraftSave) {
   } else {
     waMsg = `Assalamu'alaikum Admin SPMB SIT Al-Kautsar Mukomuko.\n\nSaya telah menyelesaikan pendaftaran murid baru:\n• ID: *${resData.no_reg}*\n• Nama: *${resData.nama_lengkap}*\n• Jenjang: *${resData.jenjang}*\n• Jalur: *${resData.jalur}*\n• No. WA Ortu: *${resData.no_wa}*\n\nMohon informasi jadwal observasi dan langkah selanjutnya. Terima kasih.`;
   }
-
   const unitAdmin = (window.SPMB_ADMINS && window.SPMB_ADMINS[resData.jenjang]) || {
     label: 'Admin SPMB',
     phone: '6282281226345'
   };
   const waUrl = `https://wa.me/${unitAdmin.phone}?text=${encodeURIComponent(waMsg)}`;
-
   const btnWaConfirm = document.getElementById('btn-wa-confirm');
   if (btnWaConfirm) btnWaConfirm.href = waUrl;
-
   const waBtnText = document.getElementById('btn-wa-confirm-text');
   if (waBtnText) waBtnText.textContent = `Konfirmasi ke ${unitAdmin.label}`;
-
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (window.lucide) lucide.createIcons();
-
-  // Munculkan pop-up pengingat sopan di sudut kanan bawah & sorot tombol konfirmasi
   setTimeout(() => {
     showAdminConfirmPopup(unitAdmin, waUrl);
   }, 550);
 }
 
 function showAdminConfirmPopup(unitAdmin, waUrl) {
-  // Suntikkan animasi CSS halus sekali saja
   if (!document.getElementById('spmb-confirm-popup-style')) {
     const styleEl = document.createElement('style');
     styleEl.id = 'spmb-confirm-popup-style';
@@ -1075,8 +1017,6 @@ function showAdminConfirmPopup(unitAdmin, waUrl) {
     `;
     document.head.appendChild(styleEl);
   }
-
-  // Sorot lembut tombol Konfirmasi ke Admin di bagian kanan bawah kartu bukti
   const btnWaConfirm = document.getElementById('btn-wa-confirm');
   if (btnWaConfirm) {
     btnWaConfirm.classList.add('spmb-btn-highlight', 'ring-2', 'ring-amber-400', 'ring-offset-2');
@@ -1088,10 +1028,7 @@ function showAdminConfirmPopup(unitAdmin, waUrl) {
       btnWaConfirm.appendChild(pointerBadge);
     }
   }
-
-  // Hapus pop-up lama jika ada
   document.getElementById('spmb-wa-reminder-popup')?.remove();
-
   const popup = document.createElement('div');
   popup.id = 'spmb-wa-reminder-popup';
   popup.setAttribute('role', 'status');
@@ -1132,7 +1069,6 @@ function showAdminConfirmPopup(unitAdmin, waUrl) {
       </div>
     </div>
   `;
-
   document.body.appendChild(popup);
   if (window.lucide) lucide.createIcons();
 }
@@ -1161,8 +1097,24 @@ function hideAlert() {
   document.getElementById('form-alert')?.classList.add('hidden');
 }
 
+function copyTextSafe(text) {
+  const fallback = () => {
+    const temp = document.createElement('input');
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
 function salinRekening(nomor, btn) {
-  navigator.clipboard?.writeText(nomor);
+  copyTextSafe(nomor);
   const span = btn.querySelector('span');
   if (!span) return;
   const old = span.textContent;
@@ -1173,7 +1125,7 @@ function salinRekening(nomor, btn) {
 function salinTautanResume(btn) {
   const input = document.getElementById('res-resume-link');
   input.select();
-  navigator.clipboard?.writeText(input.value);
+  copyTextSafe(input.value);
   const span = btn.querySelector('span');
   if (!span) return;
   const old = span.textContent;
@@ -1187,12 +1139,10 @@ function salinTautanResume(btn) {
 function initCekStatusPage() {
   const form = document.getElementById('status-search-form');
   const input = document.getElementById('search-query');
-
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     executeStatusSearch(input.value.trim());
   });
-
   const urlParams = new URLSearchParams(window.location.search);
   const preQuery = urlParams.get('reg') || urlParams.get('q');
   if (preQuery) {
@@ -1207,30 +1157,24 @@ async function executeStatusSearch(query) {
   const resultContainer = document.getElementById('status-result-container');
   const btn = document.getElementById('btn-search-status');
   const btnText = document.getElementById('btn-search-text');
-
   errorBox.classList.add('hidden');
   resultContainer.classList.add('hidden');
   resultContainer.innerHTML = '';
-
   if (!query) {
     errorText.textContent = 'Masukkan Nomor Registrasi (misal: SMP-2027-001) atau Nomor WhatsApp terlebih dahulu.';
     errorBox.classList.remove('hidden');
     return;
   }
-
   btn.disabled = true;
   btnText.textContent = 'Mencari Data...';
-
   try {
     const res = await fetch(`${GAS_WEB_APP_URL}?action=cekStatus&q=${encodeURIComponent(query)}`);
     const data = await res.json();
-
     if (!data.success || !data.records || data.records.length === 0) {
       errorText.textContent = data.message || `Data untuk "${query}" tidak ditemukan. Periksa kembali penulisan ID Registrasi atau Nomor WhatsApp Anda.`;
       errorBox.classList.remove('hidden');
       return;
     }
-
     const searchedByRegId = query.includes('-');
     renderStatusCards(data.records, searchedByRegId);
   } catch (err) {
@@ -1246,7 +1190,6 @@ async function executeStatusSearch(query) {
 function renderStatusCards(records, searchedByRegId) {
   const container = document.getElementById('status-result-container');
   let html = '';
-
   if (records.length > 1) {
     html += `
       <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300 text-xs text-slate-800 font-semibold">
@@ -1254,7 +1197,6 @@ function renderStatusCards(records, searchedByRegId) {
       </div>
     `;
   }
-
   records.forEach((rec) => {
     const statusLower = String(rec.status || '').toLowerCase();
     const isVerified = statusLower.includes('terverifikasi') || statusLower.includes('calon siswa');
@@ -1263,7 +1205,6 @@ function renderStatusCards(records, searchedByRegId) {
     const isAlumni50 = Boolean(rec.is_alumni_booking) || isAlumniBookingJalur(rec.jalur);
     const needsBookingUpload = isAlumni50 && (!rec.has_bukti_tf || isRejected);
     const hasMissingDocs = !rec.has_kk || !rec.has_pendukung;
-
     let cardBorderClass = 'border-2 border-orange-500 bg-orange-50/20';
     let badgeClass = 'bg-orange-600 text-white shadow-sm';
     let bannerClass = 'bg-orange-50 border-2 border-orange-500 text-orange-950';
@@ -1272,7 +1213,6 @@ function renderStatusCards(records, searchedByRegId) {
     let bannerTitle = 'PERHATIAN: TRANSAKSI BELUM SELESAI (KUOTA BELUM DIKUNCI)';
     let bannerMsg = 'Status masih Pendaftar Sementara. Khusus Jalur Alumni 50%, kuota promo belum dikunci sampai bukti transfer Booking Seat min. Rp 1.000.000 diunggah dan diverifikasi Admin.';
     let actionBtnClass = 'bg-orange-600 hover:bg-orange-700';
-
     if (isVerified) {
       cardBorderClass = 'border-2 border-emeraldPrimary bg-surface';
       badgeClass = 'bg-emeraldPrimary text-white shadow-sm';
@@ -1299,10 +1239,8 @@ function renderStatusCards(records, searchedByRegId) {
       bannerMsg = 'Bukti transfer tidak valid atau perlu diperbaiki. Segera klik tombol di bawah untuk mengunggah ulang bukti transfer di Langkah 4.';
       actionBtnClass = 'bg-red-600 hover:bg-red-700';
     }
-
     const displayName = searchedByRegId ? (rec.nama_lengkap || rec.nama_masked) : (rec.nama_masked || rec.nama_lengkap);
     const resumeHref = `daftar.html?reg=${encodeURIComponent(rec.no_reg)}`;
-
     let bottomActionHtml = '';
     if (needsBookingUpload) {
       bottomActionHtml = `
@@ -1323,7 +1261,6 @@ function renderStatusCards(records, searchedByRegId) {
         </div>
       `;
     }
-
     html += `
       <div class="rounded-2xl ${cardBorderClass} p-5 space-y-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
@@ -1335,7 +1272,6 @@ function renderStatusCards(records, searchedByRegId) {
             ${rec.status}
           </span>
         </div>
-
         <div class="p-4 rounded-xl text-xs leading-relaxed flex items-start gap-3 ${bannerClass}">
           <i data-lucide="${bannerIcon}" class="w-6 h-6 shrink-0 mt-0.5 ${bannerIconColor}"></i>
           <div>
@@ -1344,7 +1280,6 @@ function renderStatusCards(records, searchedByRegId) {
             ${rec.catatan_admin ? `<div class="mt-2 pt-2 border-t border-current/25 font-extrabold text-red-800">Catatan Admin: ${rec.catatan_admin}</div>` : ''}
           </div>
         </div>
-
         <div class="grid sm:grid-cols-2 gap-3 text-xs">
           <div>
             <span class="text-slate-500 block">Nama Calon Murid</span>
@@ -1363,7 +1298,6 @@ function renderStatusCards(records, searchedByRegId) {
             <strong class="text-emeraldPrimary">${rec.estimasi || '-'}</strong>
           </div>
         </div>
-
         <!-- Status Kelengkapan Berkas -->
         <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
           ${isAlumni50 ? `
@@ -1378,12 +1312,10 @@ function renderStatusCards(records, searchedByRegId) {
             ${rec.has_pendukung ? '✓ Berkas Jalur Ada' : '• Berkas Jalur Menyusul'}
           </span>
         </div>
-
         ${bottomActionHtml}
       </div>
     `;
   });
-
   container.innerHTML = html;
   container.classList.remove('hidden');
 }
