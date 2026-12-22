@@ -131,11 +131,11 @@ window.SPMB_DATA = {
       {
         id: "reguler",
         label: "Jalur Reguler",
-        badge: "Normal",
-        discountType: "none",
-        discountValue: 0,
-        summary: "Pembiayaan daftar ulang normal (jadwal menyesuaikan gelombang).",
-        syarat: "Melengkapi berkas persyaratan umum SDIT."
+        badge: "Potongan s.d. Rp 1.000.000 • s.d. 30 Jan 2027",
+        discountType: "fixed",
+        discountValue: 1000000,
+        summary: "Potongan Dana Pengembangan hingga Rp 1.000.000 (berlaku s.d. 30 Januari 2027). Setelah periode promo kembali ke biaya daftar ulang normal.",
+        syarat: "Mendaftar pada periode promo s.d. 30 Januari 2027 dan melengkapi berkas persyaratan umum SDIT."
       },
       {
         id: "alumni_paud",
