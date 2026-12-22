@@ -25,7 +25,7 @@ const UNIT_DATA = {
     hasProgram: false,
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 2.740.000 / Putri Rp 2.775.000). Formulir pendaftaran GRATIS.', estPutra: 'Rp 2.740.000', estPutri: 'Rp 2.775.000' },
-      { id: 'Saudara Kandung', label: 'Jalur Saudara Kandung', info: 'Keringanan khusus bagi calon murid yang memiliki kakak/adik aktif di SIT Al-Kautsar Mukomuko.', estPutra: 'Sesuai Ketentuan Yayasan', estPutri: 'Sesuai Ketentuan Yayasan' }
+      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Keringanan khusus bagi calon murid yang memiliki kakak/adik aktif di SIT Al-Kautsar Mukomuko.', estPutra: 'Sesuai Ketentuan Yayasan', estPutri: 'Sesuai Ketentuan Yayasan' }
     ],
     syarat: [
       'Fotokopi Kartu Keluarga (KK) dan Akta Kelahiran',
@@ -39,7 +39,7 @@ const UNIT_DATA = {
     hasProgram: false,
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 2.720.000 / Putri Rp 2.755.000). Formulir pendaftaran GRATIS.', estPutra: 'Rp 2.720.000', estPutri: 'Rp 2.755.000' },
-      { id: 'Saudara Kandung', label: 'Jalur Saudara Kandung', info: 'Keringanan khusus bagi calon murid yang memiliki saudara kandung aktif di SIT Al-Kautsar Mukomuko.', estPutra: 'Sesuai Ketentuan Yayasan', estPutri: 'Sesuai Ketentuan Yayasan' }
+      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Keringanan khusus bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar Mukomuko.', estPutra: 'Sesuai Ketentuan Yayasan', estPutri: 'Sesuai Ketentuan Yayasan' }
     ],
     syarat: [
       'Fotokopi Kartu Keluarga (KK) dan Akta Kelahiran',
@@ -53,7 +53,7 @@ const UNIT_DATA = {
     jalur: [
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Biaya daftar ulang normal (Putra Rp 6.950.000 / Putri Rp 7.000.000). Sudah termasuk 5 stel seragam.', estPutra: 'Rp 6.950.000', estPutri: 'Rp 7.000.000' },
       { id: 'Alumni PAUD IT (50%)', label: 'Jalur Alumni PAUD IT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi alumni PAUD IT Al-Kautsar (periode promo 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Rp 3.475.000', estPutri: 'Rp 3.500.000' },
-      { id: 'Saudara Kandung', label: 'Jalur Saudara Kandung', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki saudara kandung aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
+      { id: 'Kakak Beradik', label: 'Jalur Kakak Beradik', info: 'Potongan Dana Pengembangan hingga Rp 1.000.000 bagi calon murid yang memiliki Kakak Beradik aktif di SIT Al-Kautsar.', estPutra: 'Rp 5.950.000', estPutri: 'Rp 6.000.000' },
     ],
     syarat: [
       'Fotokopi Kartu Keluarga (KK) dan Akta Kelahiran',
@@ -86,7 +86,7 @@ const UNIT_DATA = {
       { id: 'Reguler', label: 'Jalur Reguler (Umum)', info: 'Full Day mulai Rp 8.700.000 • Boarding mulai Rp 10.300.000 (dapat dicicil 6 bulan, bonus lunas Rp 100.000).', estPutra: 'Rp 8.700.000 (FD) / Rp 10.300.000 (BD)', estPutri: 'Rp 8.900.000 (FD) / Rp 10.500.000 (BD)' },
       { id: 'Alumni SMPIT (50%)', label: 'Jalur Alumni SMPIT Al-Kautsar (Potongan 50%)', info: 'Potongan 50% biaya daftar ulang bagi Alumni SMPIT Al-Kautsar (kuota promo 10 siswa, 2–30 Jan 2027). Wajib Booking Seat minimal Rp 1.000.000.', estPutra: 'Mulai Rp 4.350.000', estPutri: 'Mulai Rp 4.450.000' },
       { id: 'Prestasi / Tahfizh', label: 'Jalur Reguler Prestasi (Provinsi / Peringkat / Tahfizh 3 Juz)', info: 'Potongan Dana Pengembangan Rp 1.000.000 dengan melampirkan piagam/raport/sertifikat tahfizh.', estPutra: 'Mulai Rp 7.700.000', estPutri: 'Mulai Rp 7.900.000' },
-      { id: 'Saudara Kandung', label: 'Saudara Kandung di SIT Al-Kautsar', info: 'Potongan Dana Pengembangan Rp 1.250.000 dengan melampirkan fotokopi KK.', estPutra: 'Mulai Rp 7.450.000', estPutri: 'Mulai Rp 7.650.000' },
+      { id: 'Kakak Beradik', label: 'Kakak Beradik di SIT Al-Kautsar', info: 'Potongan Dana Pengembangan Rp 1.250.000 dengan melampirkan fotokopi KK.', estPutra: 'Mulai Rp 7.450.000', estPutri: 'Mulai Rp 7.650.000' },
       { id: 'Beasiswa Yatim / Dhuafa', label: 'Beasiswa Kurang Mampu (Yatim / Piatu / Dhuafa)', info: 'Keringanan hingga 100% biaya daftar ulang untuk kuota 5 orang.', estPutra: 'Sesuai Verifikasi Beasiswa', estPutri: 'Sesuai Verifikasi Beasiswa' }
     ],
     syarat: [
