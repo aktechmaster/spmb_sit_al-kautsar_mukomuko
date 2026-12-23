@@ -52,7 +52,8 @@ const UNIT_DISPLAY_NAMES = {
 };
 
 const WA_GROUP_LINKS = {
-  'SD IT': 'https://chat.whatsapp.com/HXlxzr4yyzL6KnzPNsswlL?s=cl&p=a&iam=2'
+  'SD IT': 'https://chat.whatsapp.com/HXlxzr4yyzL6KnzPNsswlL?s=cl&p=a&iam=2',
+  'SMP IT': 'https://chat.whatsapp.com/IPJtpa5bPliC6YwzPvjHKh?s=sw&p=a&iam=2'
 };
 
 const UNIT_DATA = {
